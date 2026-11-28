@@ -127,7 +127,7 @@ function openDeleteModal(id) {
     const closeDeleteWorkerBtn = document.getElementById('closeDeleteWorkerBtn');
 
     if (DeleteWorkerModal && DeleteWorkerForm && closeDeleteWorkerBtn) {
-        DeleteWorkerForm.action = `/trabajadores/delete_worker/${id}`;
+        DeleteWorkerForm.action = `/trabajadores/deactivate_worker/${id}`;
         DeleteWorkerModal.classList.add('active'); 
         
         closeDeleteWorkerBtn.addEventListener('click', () => DeleteWorkerModal.classList.remove('active'));

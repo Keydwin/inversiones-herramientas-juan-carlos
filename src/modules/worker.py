@@ -12,11 +12,14 @@ def query_workers():
     # Get URL query parameters for pagination and search
     page = request.args.get('page', 1, type=int)
     search_query = request.args.get('worker', '', type=str).strip()
-    
+    status_filter = request.args.get('status', 'active', type=str)
+
     per_page = 11  # Rows per page
 
+    is_active = (status_filter == 'active')
+
     # Query workers joining Persona and PuestoTrabajo
-    query = Trabajador.query.join(Persona).join(PuestoTrabajo).order_by(Trabajador.IdTrabajador.asc())
+    query = Trabajador.query.join(Persona).join(PuestoTrabajo).filter(Trabajador.Estatus == is_active).order_by(Trabajador.IdTrabajador.asc())
 
     # Apply search filter by Cédula, Name or Last Name
     if search_query:
@@ -33,7 +36,7 @@ def query_workers():
     positions = PuestoTrabajo.query.order_by(PuestoTrabajo.NombrePuestoTrabajo.asc()).all()
 
     # Render template with dataset
-    return render_template('worker.html', pagination=pagination, search_query=search_query, positions=positions)
+    return render_template('worker.html', pagination=pagination, search_query=search_query, positions=positions, status_filter=status_filter)
 
 @worker_blueprint.route('/trabajadores/register_worker', methods=['POST'])
 def register_worker():
@@ -127,22 +130,19 @@ def update_worker(IdTrabajador):
 
     return redirect(url_for('worker.query_workers'))
 
-@worker_blueprint.route('/trabajadores/delete_worker/<int:IdTrabajador>', methods=['POST'])
-def delete_worker(IdTrabajador):
+@worker_blueprint.route('/trabajadores/deactivate_worker/<int:IdTrabajador>', methods=['POST'])
+def deactivate_worker(IdTrabajador):
     try:
-        # Locate worker and delete record
+        # Locate worker and update status
         worker = Trabajador.query.get_or_404(IdTrabajador)
-        db.session.delete(worker)
+        worker.Estatus = False
         db.session.commit()
-        flash('Trabajador eliminado exitosamente.', 'success')
+        flash('Trabajador desactivado exitosamente.', 'success')
 
-    except IntegrityError:
-        db.session.rollback()
-        flash('No se puede eliminar el trabajador porque posee registros asociados (ventas, usuarios, etc.).', 'danger')
 
     except Exception:
         db.session.rollback()
-        flash('Error al intentar eliminar el trabajador.', 'danger')
+        flash('Error al intentar desactivar el trabajador.', 'danger')
 
     return redirect(url_for('worker.query_workers'))
 
