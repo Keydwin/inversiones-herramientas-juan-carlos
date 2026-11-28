@@ -164,7 +164,8 @@ class Trabajador(db.Model):
     IdTrabajador = db.Column(db.Integer, primary_key=True, autoincrement=True)
     IdPersona = db.Column(db.Integer, db.ForeignKey('persona.IdPersona'), nullable=False)
     IdPuestoTrabajo = db.Column(db.Integer, db.ForeignKey('puestotrabajo.IdPuestoTrabajo'), nullable=False)
-
+    Estatus = db.Column(db.Boolean, nullable=False) #0 = Inactivo, 1 = Activo
+    
     persona = db.relationship('Persona')
     puesto_trabajo = db.relationship('PuestoTrabajo')
 

@@ -44,6 +44,10 @@
                     <span class="material-symbols-outlined">picture_as_pdf</span>
                     Generar reporte de Trabajadores
                 </a>
+                <a class="btn-report" id="btnGenerarPdf" target="_self" href="{{ url_for('worker.generate_worker_report') }}">
+                    <span class="material-symbols-outlined">info</span>
+                    Mostrar Trabajadores inactivos
+                </a>
             </div>
 
             <div class="table-responsive">

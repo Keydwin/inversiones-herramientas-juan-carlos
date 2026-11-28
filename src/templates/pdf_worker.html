@@ -35,7 +35,7 @@
                 <td>{{ worker.persona.Apellido|trim }}</td>
                 <td>{{ worker.persona.Telefono }}</td>
                 <td>{{ worker.puesto_trabajo.NombrePuestoTrabajo|trim }}</td>
-                <td>{{ "%.2f"|format(worker.puesto_trabajo.Sueldo) }}</td>
+                <td>{{ "%.2f"|format(worker.puesto_trabajo.Sueldo) if worker.puesto_trabajo.Sueldo else 'N/A' }}</td>
             </tr>
             {% else %}
             <tr>
