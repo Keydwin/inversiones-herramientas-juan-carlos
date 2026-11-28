@@ -1,5 +1,8 @@
-from flask import Flask
+from flask import Flask, jsonify
 from models import db
+from apscheduler.schedulers.background import BackgroundScheduler
+from datetime import date
+from zoneinfo import ZoneInfo 
 
 # We imported the blueprint from the .py files
 from modules.trademark import trademark_blueprint
@@ -15,6 +18,8 @@ from modules.client import client_blueprint
 from modules.sell import sell_blueprint
 from modules.deliveries import delivery_blueprint
 from modules.journal import journal_blueprint
+from modules.nomina import nomina_blueprint, tarea_nomina_automatica
+
 
 app = Flask(__name__)
 
@@ -42,10 +47,26 @@ app.register_blueprint(client_blueprint)
 app.register_blueprint(sell_blueprint)
 app.register_blueprint(delivery_blueprint)
 app.register_blueprint(journal_blueprint)
+app.register_blueprint(nomina_blueprint)
 
 # PostgreSQL tables are created if they are not already created
 with app.app_context():
     db.create_all()
+
+zona_horaria_gmt4 = ZoneInfo("America/Caracas")
+scheduler = BackgroundScheduler(demon=True)
+
+scheduler.add_job(  
+    func=tarea_nomina_automatica, 
+    trigger='cron', 
+    day='15,16,17,1,2,3,last', 
+    hour=0, 
+    minute=25,
+    id='nomina_quincena_1',
+    timezone=zona_horaria_gmt4,
+    args=[app]
+)
+scheduler.start()
 
 if __name__ == '__main__':
     app.run(debug=True)

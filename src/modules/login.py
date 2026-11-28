@@ -35,11 +35,12 @@ def login():
     usuario_db = Usuario.query.filter_by(NombreUsuario=username).first()
 
     # Comparación directa de texto plano sin encriptación
-    if usuario_db and usuario_db.password.strip() == password:
+    if usuario_db and usuario_db.Password.strip() == password:
         session.clear()
         session['usuario_id'] = usuario_db.IdUsuario
         session['usuario'] = usuario_db.NombreUsuario.strip() if usuario_db.NombreUsuario else usuario_db.NombreUsuario
         session['id_trabajador'] = usuario_db.IdTrabajador
+        session['privilegios'] = usuario_db.Privilegios
         if request.is_json:
             return jsonify({'success': True, 'redirect': url_for('product.query_products')})
 

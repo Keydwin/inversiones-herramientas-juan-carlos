@@ -60,7 +60,7 @@ def register_user():
         new_user = Usuario(
             NombreUsuario=username,
             IdTrabajador=id_trabajador,
-            password=password
+            Password=password
         )
         db.session.add(new_user)
         db.session.commit()

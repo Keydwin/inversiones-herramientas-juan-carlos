@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nomina</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/trademark.js') }}"></script>
+</head>
+<body>
+    
+    
+         {% include 'menu.html' %}
+         
+        <main class="content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center gap-3">
+        <!-- Flecha de regreso estilizada como botón transparente o sutil de Bootstrap -->
+                    <a href="{{ url_for('nomina.query_nomina', page=catalogo_page) }}" class="btn btn-outline-secondary btn-sm shadow-sm" title="Volver al Catálogo General">
+                        <svg xmlns="http://w3.org" width="16" height="16" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                        </svg>
+                        Volver al Catálogo
+                    </a>
+                </div>
+            </div><br>
+
+            <h1 class="page-title">Nomina <br>
+             <h4 class="page-subtitle">Fecha: {{nomina.FechaNomina}} <br>
+                 estatus: {{nomina.Estatus}}</h4>
+            </h1><br>
+
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <div class="action-bar">
+                <a class="btn-report" id="btnGenerarPdf" target="_self" href="{{ url_for('nomina.generate_detalle_nomina_report', id_nomina=nomina.IdNomina) }}">
+                    <span class="material-symbols-outlined">picture_as_pdf</span>
+                    Generar PDF
+                </a>
+            {%if nomina.Estatus == "Pendiente" %}
+            <form action="{{ url_for('nomina.guardar_referencia_bancaria', id_nomina=nomina.IdNomina) }}" method="POST"> 
+                   
+            {%endif %}
+            </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Cedula</th>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Puesto de trabajo</th>
+                                <th>Comisión por ventas</th>
+                                <th>Sueldo base</th>
+                                <th>Total a pagar</th>
+                                <th colspan="2">Referencia bancaria</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for detalle in detalles %}
+                                <tr>
+                                    <td data-buscar="cedula">{{ detalle.Cedula|trim }}</td>
+                                    <td data-buscar="Nombre">{{ detalle.Nombre|trim }}</td>
+                                    <td data-buscar="Apellido">{{ detalle.Apellido|trim }}</td>
+                                    <td data-buscar="Puesto">{{ detalle.PuestoTrabajoNomina|trim }}</td>
+                                    <td data-buscar="ComisionNomina">
+                                        {% if detalle.PorcentajeComisionNomina and detalle.ComisionNomina > 0 %}
+                                             {{ detalle.ComisionNomina|trim }}
+                                        {% elif detalle.PorcentajeComisionNomina and detalle.ComisionNomina == 0 %}
+                                            Sin ventas
+                                        {% else %}
+                                            No Aplica
+                                        {% endif %}
+                                    </td>
+                                    <td data-buscar="Sueldo">
+                                        {% if detalle.SueldoNomina %}
+                                            {{ "{:.2f}".format(detalle.SueldoNomina|trim|float) }}
+                                        {% else %}
+                                            No Aplica
+                                        {% endif %}
+                                    </td>
+                                    <td data-buscar="MontoTotal">
+                                        {% if detalle.MontoTotal > 0 %}
+                                            {{ detalle.MontoTotal|trim }}
+                                        {% else %}
+                                            No Aplica
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center" colspan="2">
+                                        {% if not detalle.ReferenciaBancaria and detalle.MontoTotal > 0 %}
+                                        <div class="form-group">
+                                            <input type="hidden" name="id_detalle[]" value="{{ detalle.IdNominaTrabajador }}">
+                                            <input type="text"  name="referencia[]"  placeholder="Ingresar referencia...">
+                                        </div>
+                                        {% elif not detalle.ReferenciaBancaria and detalle.MontoTotal == 0 %}
+                                            No Aplica
+                                        {% else %}
+                                            {{ detalle.ReferenciaBancaria|trim}}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center">No se encontraron nominas registradas</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination-container">
+                {%if nomina.Estatus == "Pendiente" %}
+                    <button type="submit" class="btn-submit">
+                        Guardar Todas las Referencias
+                    </button>
+                {%endif %}
+                </div>
+                </form>    
+        </main>
+    </div>
+
+
+    
+
+</body>
+</html>

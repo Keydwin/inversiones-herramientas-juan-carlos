@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="{{ base_dir }}/css/pdf_style.css">
+    <meta charset="UTF-8">
+    <title>Reporte de Marcas</title>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="title">Inversiones Herramientas Juan Carlos</div>
+                <div class="subtitle">REPORTE DE NÓMINA<br>
+                Periodo: {{ nomina.FechaNomina }}<br>
+                Estatus: {{ nomina.Estatus }}
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Cedula</th>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Puesto de trabajo</th>
+                <th>Comisión por ventas</th>
+                <th>Sueldo base</th>
+                <th>Total a pagar</th>
+                <th colspan="2">Referencia bancaria</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for n in detalles %}
+            <tr>
+                <td data-buscar="cedula">{{ n.Cedula|trim }}</td>
+                <td data-buscar="Nombre">{{ n.Nombre|trim }}</td>
+                <td data-buscar="Apellido">{{ n.Apellido|trim }}</td>
+                <td data-buscar="Puesto">{{ n.PuestoTrabajoNomina|trim }}</td>
+                <td data-buscar="ComisionNomina">
+                {% if n.PorcentajeComisionNomina and n.ComisionNomina > 0 %}
+                    {{ n.ComisionNomina|trim }}
+                {% elif n.PorcentajeComisionNomina and n.ComisionNomina == 0 %}
+                    Sin ventas
+                {% else %}
+                    No Aplica
+                {% endif %}
+                </td>
+                <td data-buscar="Sueldo">
+                {% if n.SueldoNomina %}
+                    {{ "{:.2f}".format(n.SueldoNomina|trim|float) }}
+                {% else %}
+                    No Aplica
+                {% endif %}
+                </td>
+                <td data-buscar="MontoTotal">
+                {% if n.MontoTotal > 0 %}
+                    {{ n.MontoTotal|trim }}
+                {% else %}
+                    No Aplica
+                {% endif %}
+                </td>
+                <td class="text-center" colspan="2">
+                {% if not n.ReferenciaBancaria and n.MontoTotal > 0 %}
+                    Pendiente de pago
+                {% elif not n.ReferenciaBancaria and n.MontoTotal == 0 %}
+                    No Aplica
+                {% else %}
+                    {{ n.ReferenciaBancaria|trim}}
+                {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center">No existen registros históricos de nóminas en el sistema.</td>
+            </tr>    
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="6">TOTAL NOMINA</td>
+                <td class="text-right">${{ "%.2f"|format(gran_total or 0.00) }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div id="footer_content">
+        Página <pdf:pagenumber> de <pdf:pagecount>
+    </div>
+
+</body>
+</html>

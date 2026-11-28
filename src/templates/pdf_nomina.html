@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="{{ base_dir }}/css/pdf_style.css">
+    <meta charset="UTF-8">
+    <title>Reporte de Marcas</title>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="title">Inversiones Herramientas Juan Carlos</div>
+                <div class="subtitle">REPORTE DE NÓMINAS GENERALES<br>
+                Filtro Periodo: {{ periodo }}<br>
+                Filtro Estatus: {{ estatus_aplicado }}
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Fecha de nomina</th>
+                <th cols="2">Número de trabajadores</th>
+                <th cols="2">Monto total de la nómina</th>
+                <th>Estatus</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for n in nominas %}
+            <tr>
+                <td data-buscar="fecha">{{ n.FechaNomina|trim }}</td>
+                <td data-buscar="NumeroTrabajadores">{{ n.TotalTrabajadores|trim }}</td>
+                <td data-buscar="MontoTotalNomina">{{ n.MontoTotalNomina|trim }}</td>
+                <td data-buscar="estatus">{{ n.Estatus|trim }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center">No existen registros históricos de nóminas en el sistema.</td>
+            </tr>    
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="2">TOTAL HISTÓRICO ACUMULADO</td>
+                <td class="text-right">${{ "%.2f"|format(gran_total or 0.00) }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div id="footer_content">
+        Página <pdf:pagenumber> de <pdf:pagecount>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nomina</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/trademark.js') }}"></script>
+</head>
+<body>
+    
+    
+         {% include 'menu.html' %}
+        <main class="content">
+            <h1 class="page-title">Nomina</h1>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="action-bar">
+                <form action="" method="GET" style="display: flex; gap: 10px; align-items: center;">
+                    <div class="search-container">
+                        <span class="material-symbols-outlined search-icon">calendar_today</span>
+                        <input type="date" name="start_date" class="opcional" value="{{ start_date }}" title="Fecha Desde">
+                    </div>
+
+                    <div class="search-container">
+                        <span class="material-symbols-outlined search-icon">calendar_today</span>
+                        <input type="date" name="end_date" class="opcional" value="{{ end_date }}" title="Fecha Hasta">
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit" class="btn-filter">
+                            <i class="fas fa-filter"></i> Filtrar
+                        </button>
+                    </div>
+
+                    <a href="{{ url_for('nomina.query_nomina') }}" class="btn-reset" title="Limpiar filtros">
+                        <span class="material-symbols-outlined">restart_alt</span>
+                    </a>
+                </form>
+                   
+                <a class="btn-report" id="btnGenerarPdf" target="_self" href="{{ url_for('nomina.generate_nomina_report') }}">
+                    <span class="material-symbols-outlined">picture_as_pdf</span>
+                    Generar PDF general
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha de nomina</th>
+                            <th>Número de trabajadores</th>
+                            <th>Monto total de la nómina</th>
+                            <th>Estatus</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for nomina in pagination.items %}
+                            <tr>
+                                <td data-buscar="fecha">{{ nomina.FechaNomina|trim }}</td>
+                                <td data-buscar="NumeroTrabajadores">{{ nomina.TotalTrabajadores|trim }}</td>
+                                <td data-buscar="MontoTotalNomina">{{ nomina.MontoTotalNomina|trim }}</td>
+                                <td data-buscar="estatus">{{ nomina.Estatus|trim }}</td>
+                                <td class="text-center">
+                                    {% if nomina.Estatus|trim == 'Pendiente' or nomina.Estatus|trim == 'procesando' %}
+                                    <a href="{{ url_for('nomina.detalle_nomina', id_nomina=nomina.IdNomina, catalogo_page=pagination.page) }}" class="action-btn edit-btn" >
+                                        <span class="material-symbols-outlined">edit</span>Reportar pago
+                                    </a>
+                                    {% elif nomina.Estatus|trim == 'Pagada' %}
+                                    <a class="action-btn view-btn" href="{{ url_for('nomina.detalle_nomina', id_nomina=nomina.IdNomina,catalogo_page=pagination.page) }}">
+                                        <span class="material-symbols-outlined">visibility</span>Ver detalles
+                                    </a>
+                                    <a class="btn-report action-btn" href="{{ url_for('nomina.generate_detalle_nomina_report', id_nomina=nomina.IdNomina) }}">
+                                        <span class="material-symbols-outlined">picture_as_pdf</span>Generar PDF
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center">No se encontraron nominas registradas</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination-container">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('nomina.query_nomina', page=pagination.page - 1, nomina=search_query) }}" class="btn-page">Anterior</a>
+                {% else %}
+                    <span class="btn-page disabled">Anterior</span>
+                {% endif %}
+
+                <span class="page-indicator">Página {{ pagination.page }} de {{ pagination.pages if pagination.pages > 0 else 1 }}</span>
+
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('nomina.query_nomina', page=pagination.page + 1, nomina=search_query) }}" class="btn-page">Siguiente</a>
+                {% else %}
+                    <span class="btn-page disabled">Siguiente</span>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

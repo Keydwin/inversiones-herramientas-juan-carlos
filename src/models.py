@@ -174,7 +174,8 @@ class Usuario(db.Model):
     IdUsuario = db.Column(db.Integer, primary_key=True, autoincrement=True)
     IdTrabajador = db.Column(db.Integer, db.ForeignKey('trabajador.IdTrabajador'), nullable=False)
     NombreUsuario = db.Column(db.String(255), nullable=False)
-    password = db.Column(db.String(255), nullable=False)
+    Password = db.Column(db.String(255), nullable=False)
+    Privilegios = db.Column(db.Integer, nullable=False)
 
     trabajador = db.relationship('Trabajador')
 
@@ -192,3 +193,30 @@ class Venta(db.Model):
     cliente = db.relationship('Cliente')
 
     productoventa = db.relationship('ProductoVenta', back_populates='venta')
+
+
+class Nomina(db.Model):
+    __tablename__ = 'nomina'
+    
+    IdNomina = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    FechaNomina = db.Column(db.Date, nullable=False)
+    Estatus = db.Column(db.String(255), nullable=False)
+    nominatrabajador = db.relationship('NominaTrabajador', back_populates='nomina')
+
+
+
+class NominaTrabajador(db.Model):
+    __tablename__ = 'nominatrabajador'
+    
+    IdNominaTrabajador = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    IdTrabajador = db.Column(db.Integer, db.ForeignKey('trabajador.IdTrabajador'), nullable=False)
+    IdNomina = db.Column(db.Integer, db.ForeignKey('nomina.IdNomina'), nullable=False)
+    PuestoTrabajoNomina = db.Column(db.String(255), nullable=False)
+    SueldoNomina = db.Column(db.Numeric(10, 2), nullable=False)
+    PorcentajeComisionNomina = db.Column(db.Numeric(2, 0), nullable=False)
+    ComisionNomina = db.Column(db.Numeric(10, 2), nullable=True)
+    MontoTotal = db.Column(db.Numeric(10, 2), nullable=False)
+    ReferenciaBancaria = db.Column(db.String(255), nullable=True)
+    
+    trabajador = db.relationship('Trabajador')
+    nomina = db.relationship('Nomina', back_populates='nominatrabajador')
