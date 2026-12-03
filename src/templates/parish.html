@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parroquias</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/parish.js') }}"></script>
+</head>
+<body>
+     {% include 'menu.html' %}
+            <h1 class="page-title">Parroquias</h1>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="action-bar">
+                <form action="{{ url_for('parish.query_parishes') }}" method="GET">
+                    <div class="search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" name="parish" placeholder="Ingresar Parroquia para la búsqueda" class="opcional" value="{{ search_query or '' }}">
+                    </div>
+                </form>
+                
+                <button class="btn-register" id="openParishModalBtn">Registrar</button>
+                
+                <a class="btn-report" id="btnGenerarPdf" target="_self" href="{{ url_for('parish.generate_parish_report') }}">
+                    <span class="material-symbols-outlined">picture_as_pdf</span>
+                    Generar reporte de Parroquias
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Estado</th>
+                            <th>Municipio</th>
+                            <th>Parroquia</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for par in pagination.items %}
+                            <tr>
+                                <td>{{ par.municipio.estado.Estado|trim }}</td>
+                                <td>{{ par.municipio.Municipio|trim }}</td>
+                                <td data-buscar="nombre">{{ par.Parroquia|trim }}</td>
+                                <td class="text-center">
+                                    <button class="action-btn edit-btn" onclick="openUpdateModal('{{ par.IdParroquia }}', '{{ par.Parroquia|trim }}', '{{ par.municipio.IdEstado }}', '{{ par.IdMunicipio }}')">
+                                        <span class="material-symbols-outlined">edit</span>Editar
+                                    </button>
+                                    <button class="action-btn delete-btn" onclick="openDeleteModal('{{ par.IdParroquia }}')">
+                                        <span class="material-symbols-outlined">delete</span>Eliminar
+                                    </button>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">No se encontraron Parroquias registradas</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination-container">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('parish.query_parishes', page=pagination.page - 1, parish=search_query) }}" class="btn-page">Anterior</a>
+                {% else %}
+                    <span class="btn-page disabled">Anterior</span>
+                {% endif %}
+
+                <span class="page-indicator">Página {{ pagination.page }} de {{ pagination.pages if pagination.pages > 0 else 1 }}</span>
+
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('parish.query_parishes', page=pagination.page + 1, parish=search_query) }}" class="btn-page">Siguiente</a>
+                {% else %}
+                    <span class="btn-page disabled">Siguiente</span>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Registro de Parroquia -->
+    <div class="modal-overlay" id="ParishModal">
+        <div class="modal-card">
+            <h2>Registro de Parroquia</h2>
+            <form id="ParishForm" action="{{ url_for('parish.register_parish') }}" method="POST">
+                <div class="form-group">
+                    <label for="RegIdEstado">Estado</label>
+                    <select id="RegIdEstado" name="IdEstado" data-error="Debe seleccionar un estado">
+                        <option value="" disabled selected>Seleccione un estado</option>
+                        {% for st in states %}
+                            <option value="{{ st.IdEstado }}">{{ st.Estado|trim }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="IdMunicipio">Municipio</label>
+                    <select id="IdMunicipio" name="IdMunicipio" disabled data-error="Debe seleccionar un municipio">
+                        <option value="" disabled selected>Primero seleccione un estado</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="Parroquia">Nombre de la Parroquia</label>
+                    <input type="text" id="Parroquia" name="Parroquia" placeholder="Ingrese el nombre de la parroquia" data-error="El nombre es obligatorio">
+                </div>
+                
+                <div class="form-error"></div>
+
+                <div class="actions">
+                    <button type="button" class="btn-cancel" id="closeParishBtn">Cancelar</button>
+                    <button type="submit" class="btn-submit">Registrar</button>
+                </div>                
+            </form>
+        </div>
+    </div>
+
+     <!-- Modal Modificar Parroquia -->
+    <div class="modal-overlay" id="UpdateParishModal">
+        <div class="modal-card">
+            <h2>Modificar Parroquia</h2>
+            <form id="UpdateParishForm" action="" method="POST">
+                <div class="form-group">
+                    <label for="UpdateIdEstado">Estado</label>
+                    <select id="UpdateIdEstado" name="IdEstado" data-error="Debe seleccionar un estado">
+                        {% for st in states %}
+                            <option value="{{ st.IdEstado }}">{{ st.Estado|trim }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="UpdateIdMunicipio">Municipio</label>
+                    <select id="UpdateIdMunicipio" name="IdMunicipio" data-error="Debe seleccionar un municipio">
+                        <option value="" disabled selected>Seleccione un municipio</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="UpdateParroquia">Nombre de la Parroquia</label>
+                    <input type="text" id="UpdateParroquia" name="Parroquia" placeholder="Modifique el nombre de la parroquia">
+                </div>
+                
+                <div class="form-error"></div>
+                
+                <div class="actions">
+                    <button type="button" class="btn-cancel" id="closeUpdateParishBtn">Cancelar</button>
+                    <button type="submit" class="btn-modify">Guardar Cambios</button>
+                </div>                
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Eliminar Parroquia -->
+    <div class="modal-overlay" id="DeleteParishModal">
+        <div class="modal-card">
+            <h2>Eliminar Parroquia</h2>
+            <form id="DeleteParishForm" action="" method="POST">
+                <div class="form-group">
+                    <p>¿Está seguro de que desea eliminar la parroquia?</p>
+                </div>
+                
+                <div class="actions">
+                    <button type="button" class="btn-cancel" id="closeDeleteParishBtn">Cancelar</button>
+                    <button type="submit" class="btn-delete">Eliminar</button>
+                </div>                
+            </form>
+        </div>
+    </div>

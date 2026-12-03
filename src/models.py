@@ -116,6 +116,9 @@ class Producto(db.Model):
     PrecioCredito = db.Column(db.Numeric(10, 2), nullable=False)
     PorcenajeDeContado = db.Column(db.Integer, nullable=False)
     PorcentajeCredito = db.Column(db.Integer, nullable=False)
+    StockMinimo = db.Column(db.Integer, nullable=False)
+
+    
 
     marca = db.relationship('Marca')
 
@@ -165,7 +168,7 @@ class Trabajador(db.Model):
     IdPersona = db.Column(db.Integer, db.ForeignKey('persona.IdPersona'), nullable=False)
     IdPuestoTrabajo = db.Column(db.Integer, db.ForeignKey('puestotrabajo.IdPuestoTrabajo'), nullable=False)
     Estatus = db.Column(db.Boolean, nullable=False) #0 = Inactivo, 1 = Activo
-    
+    ComisionesPorVenta = db.Column(db.Numeric(2, 0), nullable=True) 
     persona = db.relationship('Persona')
     puesto_trabajo = db.relationship('PuestoTrabajo')
 

@@ -1,5 +1,7 @@
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
-from models import Usuario
+from sqlalchemy import func
+from models import Usuario, db, Producto, Inventario
+from modules.inventory import actualizar_alerta_stock
 
 login_blueprint = Blueprint('login', __name__)
 
@@ -41,6 +43,13 @@ def login():
         session['usuario'] = usuario_db.NombreUsuario.strip() if usuario_db.NombreUsuario else usuario_db.NombreUsuario
         session['id_trabajador'] = usuario_db.IdTrabajador
         session['privilegios'] = usuario_db.Privilegios
+
+        actualizar_alerta_stock()
+        
+        if request.is_json:
+            return jsonify({'success': True, 'redirect': url_for('product.query_products')})
+            session['alerta_stock_critico'] = criticos
+
         if request.is_json:
             return jsonify({'success': True, 'redirect': url_for('product.query_products')})
 

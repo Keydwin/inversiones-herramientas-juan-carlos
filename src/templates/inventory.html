@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/worker.js') }}"></script>
+</head>
+<body>
+
+    {% include 'menu.html' %}
+
+        
+            <h1 class="page-title">Inventario</h1>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="action-bar">
+
+                <form action="{{ url_for('inventory.query_inventory') }}" method="GET">
+                    <div class="search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" name="inventory" placeholder="Código o nombre del producto" class="opcional" value="{{ filtros.inventory or '' }}">
+                    </div>
+                </form>
+                
+                
+                <a class="btn-report" id="btnGenerarPdf" target="_self" href="#">
+                    <span class="material-symbols-outlined">picture_as_pdf</span>
+                    Generar reporte de Inventario
+                </a>
+                {% if filtros.criticos != '1' %}
+                <a class="btn-report" type="submit" id="criticos" target="_self" name="criticos" value="1" href="{{ url_for('inventory.query_inventory', criticos='1', q=filtros.q) }}">
+                    <span class="material-symbols-outlined">info</span>
+                    Mostrar solo productos con stock crítico
+                </a>
+                {% else %}
+                <a class="btn-report" id="criticos" type="submit" target="_self" name="criticos" value="0" href="{{ url_for('inventory.query_inventory', criticos='0', q=filtros.q) }}">
+                    <span class="material-symbols-outlined">info</span>
+                    Mostrar todos el inventario
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Stock</th>
+                            <th>Stock Mínimo</th>
+                            <th>Precio de Contado</th>
+                            <th>Precio a Crédito</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stock in pagination.items %}
+                            {% set esta_agotado = stock.CantidadProducto <= 0 %}
+                            {% set es_minimo = not esta_agotado and (stock.CantidadProducto <= (stock.producto.StockMinimo or 0)) %}
+                            <tr class="{{ 'fila-agotada' if esta_agotado else ('fila-minimo' if es_minimo else '') }}">
+                                <td> {{ stock.producto.Codigo }} </td>
+                                <td> 
+                                    {{ stock.producto.NombreProducto|trim }}
+                                     {% if esta_agotado %}
+                                        <span class="badge-agotado">Agotado</span>
+                                    {% elif es_minimo %}
+                                        <span class="badge-minimo">Stock Bajo</span>
+                                    {% endif %}
+                                </td>
+                                <td> {{ stock.producto.Descripcion|trim }} </td>
+                                <td> {{ stock.CantidadProducto }} </td>
+                                <td> {{ stock.producto.StockMinimo }} </td>
+                                <td> {{ "%.2f"|format(stock.producto.PrecioDeContado) }} </td>
+                                <td> {{ "%.2f"|format(stock.producto.PrecioCredito) }} </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center">No se encontraron productos registrados</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination-container">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('inventory.query_inventory', page=pagination.page - 1, inventory=filtros.inventory, criticos=filtros.criticos) }}" class="btn-page">Anterior</a>
+                {% else %}
+                    <span class="btn-page disabled">Anterior</span>
+                {% endif %}
+
+                <span class="page-indicator">Página {{ pagination.page }} de {{ pagination.pages if pagination.pages > 0 else 1 }}</span>
+
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('inventory.query_inventory', page=pagination.page + 1, inventory=filtros.inventory, criticos=filtros.criticos) }}" class="btn-page">Siguiente</a>
+                {% else %}
+                    <span class="btn-page disabled">Siguiente</span>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+
+</body>
+</html>

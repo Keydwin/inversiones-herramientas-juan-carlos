@@ -1366,3 +1366,109 @@ body {
     min-height: 300px;
 }
 }
+
+
+.alerta-fija-stock {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 14px 20px;
+    border: 1px solid #ffeeba;
+    border-left: 6px solid #ffc107;
+    border-radius: 6px;
+    margin: 15px 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    font-family: inherit;
+}
+
+/* Contenedor de los botones */
+.alerta-acciones {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Botón principal: Revisar inventario */
+.btn-ir-inventario {
+    background-color: #d97706;
+    color: #ffffff !important;
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 5px;
+    font-size: 0.9em;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.btn-ir-inventario:hover {
+    background-color: #b45309;
+}
+
+/* Botón secundario: Cerrar */
+.btn-cerrar-alerta {
+    background-color: transparent;
+    color: #856404;
+    border: 1px solid #856404;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 0.9em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-cerrar-alerta:hover {
+    background-color: #856404;
+    color: #ffffff;
+}
+
+/* --- ESTADO 1: PRODUCTO AGOTADO (Cantidad = 0) --- */
+tr.fila-agotada td {
+    background-color: #f8d7da !important;
+    color: #721c24 !important;
+    border-bottom-color: #f5c6cb;
+}
+
+tr.fila-agotada:hover td {
+    background-color: #f1b0b7 !important;
+}
+
+.badge-agotado {
+    display: inline-block;
+    background-color: #dc3545;
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75em;
+    font-weight: 600;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+/* --- ESTADO 2: STOCK MÍNIMO (0 < Cantidad <= StockMinimo) --- */
+tr.fila-minimo td {
+    background-color: #fff3cd !important;
+    color: #856404 !important;
+    border-bottom-color: #ffeeba;
+}
+
+tr.fila-minimo:hover td {
+    background-color: #ffe8a1 !important;
+}
+
+.badge-minimo {
+    display: inline-block;
+    background-color: #f59e0b;
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75em;
+    font-weight: 600;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+

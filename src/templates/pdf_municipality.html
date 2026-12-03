@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="{{ base_dir }}/css/pdf_style.css">
+    <meta charset="UTF-8">
+    <title>Reporte de Municipios</title>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="title">Inversiones Herramientas Juan Carlos</div>
+                <div class="subtitle">Reporte de Municipios</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Estado</th>
+                <th>Nombre del Municipio</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in municipalities %}
+            <tr>
+                <td>{{ m.estado.Estado|trim }}</td>
+                <td>{{ m.Municipio|trim }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2">No se encontraron municipios registrados</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div id="footer_content">
+        Página <pdf:pagenumber> de <pdf:pagecount>
+    </div>
+
+</body>
+</html>

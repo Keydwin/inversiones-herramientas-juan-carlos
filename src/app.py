@@ -19,6 +19,10 @@ from modules.sell import sell_blueprint
 from modules.deliveries import delivery_blueprint
 from modules.journal import journal_blueprint
 from modules.nomina import nomina_blueprint, tarea_nomina_automatica
+from modules.inventory import inventory_blueprint
+from modules.state import state_blueprint
+from modules.municipality import municipality_blueprint
+from modules.parish import parish_blueprint
 
 
 app = Flask(__name__)
@@ -48,6 +52,10 @@ app.register_blueprint(sell_blueprint)
 app.register_blueprint(delivery_blueprint)
 app.register_blueprint(journal_blueprint)
 app.register_blueprint(nomina_blueprint)
+app.register_blueprint(inventory_blueprint)
+app.register_blueprint(state_blueprint)
+app.register_blueprint(municipality_blueprint)
+app.register_blueprint(parish_blueprint)
 
 # PostgreSQL tables are created if they are not already created
 with app.app_context():

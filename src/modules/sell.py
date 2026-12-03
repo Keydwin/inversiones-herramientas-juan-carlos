@@ -5,7 +5,7 @@ from sqlalchemy.orm import joinedload
 from datetime import datetime
 import io, os
 from xhtml2pdf import pisa
-
+from modules.inventory import actualizar_alerta_stock
 sell_blueprint = Blueprint('sell', __name__)
 
 # List all sales with optional date filtering and pagination
@@ -196,6 +196,7 @@ def save_sale():
         db.session.add(asiento_diario)
 
         db.session.commit()
+        actualizar_alerta_stock()
 
         # Clear client data from session
         session.pop('venta_id_cliente', None)

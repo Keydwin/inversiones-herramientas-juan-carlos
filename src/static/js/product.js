@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 })
 
-function OpenProductUpdateModal(id, codigo, nombre, descripcion, idMarca, pctContado, precioContado, pctCredito, precioCredito) {
+function OpenProductUpdateModal(id, codigo, nombre, descripcion, idMarca, pctContado, precioContado, pctCredito, precioCredito, stockMinimo) {
     const editForm = document.getElementById('EditProductForm');
     const editModal = document.getElementById('EditProductModal');
 
@@ -230,7 +230,7 @@ function OpenProductUpdateModal(id, codigo, nombre, descripcion, idMarca, pctCon
     if (document.getElementById('PrecioDeContadoEdicion')) document.getElementById('PrecioDeContadoEdicion').value = precioContado;
     if (document.getElementById('PorcentajeCreditoEdicion')) document.getElementById('PorcentajeCreditoEdicion').value = pctCredito;
     if (document.getElementById('PrecioCreditoEdicion')) document.getElementById('PrecioCreditoEdicion').value = precioCredito;
-
+    if (document.getElementById('StockMinimoEdicion')) document.getElementById('StockMinimoEdicion').value = stockMinimo;
     if (editModal) {
         editModal.classList.add('active');
         editModal.style.display = 'flex';

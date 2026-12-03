@@ -80,7 +80,8 @@
                                         '{{ product.PorcenajeDeContado }}', 
                                         '{{ product.PrecioDeContado }}', 
                                         '{{ product.PorcentajeCredito }}', 
-                                        '{{ product.PrecioCredito }}')">
+                                        '{{ product.PrecioCredito }}', 
+                                        '{{ product.StockMinimo }}')">
                                         <span class="material-symbols-outlined">edit</span>Editar
                                     </button>
                                     <button class="action-btn delete-btn" onclick="OpenProductDeleteModal('{{ product.IdProducto }}')">
@@ -165,6 +166,11 @@
                     <input type="number" id="PrecioCredito" name="PrecioCredito" step="0.01" placeholder="0.00">
                 </div>
 
+                <div class="form-group">
+                    <label for="StockMinimo">Stock Mínimo</label>
+                    <input type="number" id="StockMinimo" name="StockMinimo" placeholder="Ingrese el stock mínimo">
+                </div>
+
                 
                 <div class="form-error"></div>
 
@@ -226,6 +232,11 @@
                 <label for="PrecioCreditoEdicion">Precio de Crédito</label>
                 <input type="number" id="PrecioCreditoEdicion" name="PrecioCredito" step="0.01" placeholder="0.00">
             </div>
+
+            <div class="form-group">
+                    <label for="StockMinimoEdicion">Stock Mínimo</label>
+                    <input type="number" id="StockMinimoEdicion" name="StockMinimo" placeholder="Ingrese el stock mínimo">
+                </div>
 
             <div class="form-error"></div>
 

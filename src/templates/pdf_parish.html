@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="{{ base_dir }}/css/pdf_style.css">
+    <meta charset="UTF-8">
+    <title>Reporte de Parroquias</title>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="title">Inversiones Herramientas Juan Carlos</div>
+                <div class="subtitle">Reporte de Parroquias</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Estado</th>
+                <th>Municipio</th>
+                <th>Nombre de la Parroquia</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in parishes %}
+            <tr>
+                <td>{{ p.municipio.estado.Estado|trim }}</td>
+                <td>{{ p.municipio.Municipio|trim }}</td>
+                <td>{{ p.Parroquia|trim }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">No se encontraron parroquias registradas</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div id="footer_content">
+        Página <pdf:pagenumber> de <pdf:pagecount>
+    </div>
+
+</body>
+</html>

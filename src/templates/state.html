@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estados</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/states.js') }}"></script>
+</head>
+<body>
+    {% include 'menu.html' %}
+            <h1 class="page-title">Estados</h1>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="action-bar">
+                <form action="{{ url_for('state.query_states') }}" method="GET">
+                    <div class="search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" name="state" placeholder="Ingresar Estado para la búsqueda" class="opcional" value="{{ search_query or '' }}">
+                    </div>
+                </form>
+                
+                <button class="btn-register" id="openStateModalBtn">Registrar</button>
+                
+                <a class="btn-report" id="btnGenerarPdf" target="_self" href="{{ url_for('state.generate_state_report') }}">
+                    <span class="material-symbols-outlined">picture_as_pdf</span>
+                    Generar reporte de Estados
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Estado</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for state in pagination.items %}
+                            <tr>
+                                <td data-buscar="nombre">{{ state.Estado|trim }}</td>
+                                <td class="text-center">
+                                    <button class="action-btn edit-btn" onclick="openUpdateModal('{{ state.IdEstado }}', '{{ state.Estado|trim }}')">
+                                        <span class="material-symbols-outlined">edit</span>Editar
+                                    </button>
+                                    <button class="action-btn delete-btn" onclick="openDeleteModal('{{ state.IdEstado }}')">
+                                        <span class="material-symbols-outlined">delete</span>Eliminar
+                                    </button>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="1" class="text-center">No se encontraron Estados registrados</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination-container">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('state.query_states', page=pagination.page - 1, state=search_query) }}" class="btn-page">Anterior</a>
+                {% else %}
+                    <span class="btn-page disabled">Anterior</span>
+                {% endif %}
+
+                <span class="page-indicator">Página {{ pagination.page }} de {{ pagination.pages if pagination.pages > 0 else 1 }}</span>
+
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('state.query_states', page=pagination.page + 1, state=search_query) }}" class="btn-page">Siguiente</a>
+                {% else %}
+                    <span class="btn-page disabled">Siguiente</span>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="StateModal">
+        <div class="modal-card">
+            <h2>Registro de Estado</h2>
+            <form id="StateForm" action="{{ url_for('state.register_state') }}" method="POST">
+                <div class="form-group">
+                    <label for="Estado">Nombre del Estado</label>
+                    <input type="text" id="Estado" name="Estado" placeholder="Ingrese el nombre del estado" data-error="El nombre es obligatorio">
+                </div>
+                
+                <div class="form-error"></div>
+
+                <div class="actions">
+                    <button type="button" class="btn-cancel" id="closeStateBtn">Cancelar</button>
+                    <button type="submit" class="btn-submit">Registrar</button>
+                </div>                
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="UpdateStateModal">
+        <div class="modal-card">
+            <h2>Modificar Estado</h2>
+            <form id="UpdateStateForm" action="" method="POST">
+                <div class="form-group">
+                    <label for="UpdateState">Nombre del Estado</label>
+                    <input type="text" id="UpdateState" name="Estado" placeholder="Modifique el nombre del estado">
+                </div>
+                <div class="form-error"></div>
+                <div class="actions">
+                    <button type="button" class="btn-cancel" id="closeUpdateStateBtn">Cancelar</button>
+                    <button type="submit" class="btn-modify">Guardar Cambios</button>
+                </div>                
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="DeleteStateModal">
+        <div class="modal-card">
+            <h2>Eliminar Estado</h2>
+            <form id="DeleteStateForm" action="" method="POST">
+                <div class="form-group">
+                    <p>¿Está seguro de que desea eliminar el estado?</p>
+                </div>
+                
+                <div class="actions">
+                    <button type="button" class="btn-cancel" id="closeDeleteStateBtn">Cancelar</button>
+                    <button type="submit" class="btn-delete"">Eliminar</button>
+                </div>                
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -34,7 +34,7 @@ def query_products():
 def register_product():
     try:
         # Get form inputs from active modal context
-        Codigo = request.form.get('Codigo').strip()
+        Codigo = str(request.form.get('Codigo', '')).strip()
         NombreProducto = request.form.get('NombreProducto').strip()
         Descripcion = request.form.get('Descripcion').strip()
         IdMarca = request.form.get('IdMarca').strip()
@@ -42,9 +42,15 @@ def register_product():
         PrecioCredito = request.form.get('PrecioCredito').strip()
         PorcenajeDeContado = request.form.get('PorcenajeDeContado').strip()
         PorcentajeCredito =  request.form.get('PorcentajeCredito').strip()
-            
+        StockMinimo = request.form.get('StockMinimo').strip()
+
+
+        if not Codigo:
+            flash('El código del producto es obligatorio.', 'danger')
+            return redirect(url_for('product.query_products'))  # Redirige sin guardar
+        
         # Prevent database primary key conflicts
-        existing_product = Producto.query.filter_by(Codigo=int(Codigo)).first()
+        existing_product = Producto.query.filter_by(Codigo=str(Codigo)).first()
         if existing_product:
             flash('El código de producto ya se encuentra registrado.', 'danger')
             return redirect(url_for('product.query_products'))
@@ -59,6 +65,7 @@ def register_product():
             PrecioCredito=(PrecioCredito),
             PorcenajeDeContado=(PorcenajeDeContado),
             PorcentajeCredito=(PorcentajeCredito),
+            StockMinimo=(StockMinimo)
         )
         
         # Persist entry inside database session context
@@ -80,7 +87,7 @@ def update_product(IdProducto):
         ExistingProduct = Producto.query.get_or_404(IdProducto)
         
         # Extract the data from the edit form
-        Codigo = request.form.get('Codigo').strip()
+        Codigo = str(request.form.get('Codigo').strip())
         NombreProducto = request.form.get('NombreProducto').strip()
         Descripcion = request.form.get('Descripcion').strip()
         IdMarca = request.form.get('IdMarca').strip()
@@ -88,6 +95,7 @@ def update_product(IdProducto):
         PrecioCredito = request.form.get('PrecioCredito').strip()
         PorcenajeDeContado = request.form.get('PorcenajeDeContado').strip()
         PorcentajeCredito = request.form.get('PorcentajeCredito').strip()
+        StockMinimo = request.form.get('StockMinimo').strip()
 
         # Validate code duplicates (only if the code has changed)
         if int(Codigo) != ExistingProduct.Codigo:
@@ -105,6 +113,7 @@ def update_product(IdProducto):
         ExistingProduct.PrecioCredito = PrecioCredito
         ExistingProduct.PorcenajeDeContado = PorcenajeDeContado
         ExistingProduct.PorcentajeCredito = PorcentajeCredito
+        ExistingProduct.StockMinimo = StockMinimo
 
         # Guardar los cambios en PostgreSQL
         db.session.commit()

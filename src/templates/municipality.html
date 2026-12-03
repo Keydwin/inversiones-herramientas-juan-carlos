@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Municipios</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/municipality.js') }}"></script>
+</head>
+<body>
+{% include 'menu.html' %}
+
+<h1 class="page-title">Municipios</h1>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="action-bar">
+                <form action="{{ url_for('municipality.query_municipalities') }}" method="GET" style="display: flex; gap: 10px; align-items: center;">
+                    <div class="search-container">
+                        <select name="state_id" onchange="this.form.submit()" class="opcional" style="border: none; background: transparent; outline: none;">
+                            <option value="">Todos los Estados</option>
+                            {% for st in states %}
+                                <option value="{{ st.IdEstado }}" {% if state_filter == st.IdEstado|string %}selected{% endif %}>
+                                    {{ st.Estado|trim }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" name="municipality" placeholder="Ingresar Municipio para la búsqueda" class="opcional" value="{{ search_query or '' }}">
+                    </div>
+                </form>
+                
+                <button class="btn-register" id="openMunicipalityModalBtn">Registrar</button>
+                
+                <a class="btn-report" id="btnGenerarPdf" target="_self" href="{{ url_for('municipality.generate_municipality_report') }}">
+                    <span class="material-symbols-outlined">picture_as_pdf</span>
+                    Generar reporte de Municipios
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Estado</th>
+                            <th>Municipio</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mun in pagination.items %}
+                            <tr>
+                                <td>{{ mun.estado.Estado|trim }}</td>
+                                <td data-buscar="nombre">{{ mun.Municipio|trim }}</td>
+                                <td class="text-center">
+                                    <button class="action-btn edit-btn" onclick="openUpdateModal('{{ mun.IdMunicipio }}', '{{ mun.Municipio|trim }}', '{{ mun.IdEstado }}')">
+                                        <span class="material-symbols-outlined">edit</span>Editar
+                                    </button>
+                                    <button class="action-btn delete-btn" onclick="openDeleteModal('{{ mun.IdMunicipio }}')">
+                                        <span class="material-symbols-outlined">delete</span>Eliminar
+                                    </button>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center">No se encontraron Municipios registrados</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination-container">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('municipality.query_municipalities', page=pagination.page - 1, municipality=search_query, state_id=state_filter) }}" class="btn-page">Anterior</a>
+                {% else %}
+                    <span class="btn-page disabled">Anterior</span>
+                {% endif %}
+
+                <span class="page-indicator">Página {{ pagination.page }} de {{ pagination.pages if pagination.pages > 0 else 1 }}</span>
+
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('municipality.query_municipalities', page=pagination.page + 1, municipality=search_query, state_id=state_filter) }}" class="btn-page">Siguiente</a>
+                {% else %}
+                    <span class="btn-page disabled">Siguiente</span>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+    <!-- Modal Registro de Municipio -->
+    <div class="modal-overlay" id="MunicipalityModal">
+        <div class="modal-card">
+            <h2>Registro de Municipio</h2>
+            <form id="MunicipalityForm" action="{{ url_for('municipality.register_municipality') }}" method="POST">
+                <div class="form-group">
+                    <label for="IdEstado">Estado</label>
+                    <select id="IdEstado" name="IdEstado" data-error="Debe seleccionar un estado">
+                        <option value="" disabled selected>Seleccione un estado</option>
+                        {% for st in states %}
+                            <option value="{{ st.IdEstado }}">{{ st.Estado|trim }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="Municipio">Nombre del Municipio</label>
+                    <input type="text" id="Municipio" name="Municipio" placeholder="Ingrese el nombre del municipio" data-error="El nombre es obligatorio">
+                </div>
+                
+                <div class="form-error"></div>
+
+                <div class="actions">
+                    <button type="button" class="btn-cancel" id="closeMunicipalityBtn">Cancelar</button>
+                    <button type="submit" class="btn-submit">Registrar</button>
+                </div>                
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Modificar Municipio -->
+    <div class="modal-overlay" id="UpdateMunicipalityModal">
+        <div class="modal-card">
+            <h2>Modificar Municipio</h2>
+            <form id="UpdateMunicipalityForm" action="" method="POST">
+                <div class="form-group">
+                    <label for="UpdateIdEstado">Estado</label>
+                    <select id="UpdateIdEstado" name="IdEstado" data-error="Debe seleccionar un estado">
+                        {% for st in states %}
+                            <option value="{{ st.IdEstado }}">{{ st.Estado|trim }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="UpdateMunicipio">Nombre del Municipio</label>
+                    <input type="text" id="UpdateMunicipio" name="Municipio" placeholder="Modifique el nombre del municipio">
+                </div>
+                
+                <div class="form-error"></div>
+                
+                <div class="actions">
+                    <button type="button" class="btn-cancel" id="closeUpdateMunicipalityBtn">Cancelar</button>
+                    <button type="submit" class="btn-modify">Guardar Cambios</button>
+                </div>                
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Eliminar Municipio -->
+    <div class="modal-overlay" id="DeleteMunicipalityModal">
+        <div class="modal-card">
+            <h2>Eliminar Municipio</h2>
+            <form id="DeleteMunicipalityForm" action="" method="POST">
+                <div class="form-group">
+                    <p>¿Está seguro de que desea eliminar el municipio?</p>
+                </div>
+                
+                <div class="actions">
+                    <button type="button" class="btn-cancel" id="closeDeleteMunicipalityBtn">Cancelar</button>
+                    <button type="submit" class="btn-delete">Eliminar</button>
+                </div>                
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

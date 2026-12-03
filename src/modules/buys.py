@@ -4,6 +4,7 @@ from sqlalchemy.orm import joinedload
 from datetime import datetime
 import io, os
 from xhtml2pdf import pisa
+from modules.inventory import actualizar_alerta_stock
 
 buy_blueprint = Blueprint('buy', __name__)
 
@@ -167,6 +168,7 @@ def save_purchase_multi():
         db.session.add(asiento_diario)
 
         db.session.commit()
+        actualizar_alerta_stock()
         flash('Compra, inventario y asiento en Libro Diario registrados con éxito.', 'success')
 
         # Clear session data
