@@ -20,10 +20,8 @@
                         <span class="material-symbols-outlined">point_of_sale</span> Ventas <span class="arrow"></span>
                     </a>
                     <div class="submenu">
-                        {% if session.get('privilegios') == 2 or session.get('privilegios') == 3 %}
+                        {% if session.get('privilegios') == 2 or session.get('privilegios') == 3 or session.get('privilegios') == 1 %}
                         <a href="{{ url_for('sell.query_sales') }}" class="submenu-item">- Venta</a>
-                        {% else %}
-                        <a href="#" class="submenu-item">- Ventas Personales</a>
                         {% endif %}
                         <a href="{{ url_for('delivery.query_deliveries') }}" class="submenu-item">- Entregas</a>
                         <a href="{{ url_for('client.query_clients') }}" class="submenu-item">- Clientes</a>
@@ -93,7 +91,7 @@
         {% if session.get('alerta_stock_critico') %}
             <div id="banner-stock-critico" class="alerta-fija-stock" role="alert">
                 <span>
-                    ⚠️ <strong>Atención:</strong> Hay <strong>{{ session['alerta_stock_critico'] }}</strong> producto(s) con stock mínimo o agotado.
+                     <strong>Atención:</strong> Hay <strong>{{ session['alerta_stock_critico'] }}</strong> producto(s) con stock mínimo o agotado.
                 </span>
                 <div class="alerta-acciones">
                     <a href="{{ url_for('inventory.query_inventory', criticos='1') }}" class="btn-ir-inventario">
