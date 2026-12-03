@@ -30,17 +30,6 @@
             <div class="action-bar">
                 <form action="{{ url_for('municipality.query_municipalities') }}" method="GET" style="display: flex; gap: 10px; align-items: center;">
                     <div class="search-container">
-                        <select name="state_id" onchange="this.form.submit()" class="opcional" style="border: none; background: transparent; outline: none;">
-                            <option value="">Todos los Estados</option>
-                            {% for st in states %}
-                                <option value="{{ st.IdEstado }}" {% if state_filter == st.IdEstado|string %}selected{% endif %}>
-                                    {{ st.Estado|trim }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div class="search-container">
                         <span class="material-symbols-outlined search-icon">search</span>
                         <input type="text" name="municipality" placeholder="Ingresar Municipio para la búsqueda" class="opcional" value="{{ search_query or '' }}">
                     </div>

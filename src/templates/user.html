@@ -59,7 +59,7 @@
                                 <td>{{ user.trabajador.persona.Nombre|trim }} {{ user.trabajador.persona.Apellido|trim }}</td>
                                 <td>V-{{ user.trabajador.persona.Cedula }}</td>
                                 <td class="text-center">
-                                    <button class="action-btn edit-btn" onclick="openUpdateModal('{{ user.IdUsuario }}', '{{ user.NombreUsuario|trim }}', '{{ user.IdTrabajador }}', '{{ user.password|trim }}')">
+                                    <button class="action-btn edit-btn" onclick="openUpdateModal('{{ user.IdUsuario }}', '{{ user.NombreUsuario|trim }}', '{{ user.IdTrabajador }}', '{{ user.password|trim }}', '{{ user.Privilegios|trim }}')">
                                         <span class="material-symbols-outlined">edit</span>Editar
                                     </button>
                                     <button class="action-btn delete-btn" onclick="openDeleteModal('{{ user.IdUsuario }}')">
@@ -119,7 +119,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="Privilegios">Rol</label>
+                    <label for="Privilegios">Privilegios</label>
                     <select name="Privilegios" id="Privilegios">
                         <option value="">Seleccione un rol</option>
                         <option value="1">1 - Vendedor</option>
@@ -163,7 +163,18 @@
                     <input type="text" id="UpdatePassword" name="password" placeholder="Ingrese la contraseña" >
                 </div>
 
+                <div class="form-group">
+                    <label for="UpdatePrivilegios">Privilegios</label>
+                    <select name="Privilegios" id="UpdatePrivilegios">
+                        <option value="">Seleccione un rol</option>
+                        <option value="1">1 - Vendedor</option>
+                        <option value="2">2 - Secretaria</option>
+                        <option value="3">3 - Presidente</option>
+                    </select>
+                </div>
+
                 <div class="form-error"></div>
+
                 <div class="actions">
                     <button type="button" class="btn-cancel" id="closeUpdateUserBtn">Cancelar</button>
                     <button type="submit" class="btn-modify">Guardar Cambios</button>

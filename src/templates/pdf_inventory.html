@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="{{ base_dir }}/css/pdf_style.css">
+    <meta charset="UTF-8">
+    <title>Reporte de Inventario</title>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="title">Inversiones Herramientas Juan Carlos</div>
+                <div class="subtitle">Reporte de Inventario</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th style="text-align: right;">Stock</th>
+                <th style="text-align: right;">Stock Mín.</th>
+                <th style="text-align: right;">Contado</th>
+                <th style="text-align: right;">Crédito</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stock in items %}
+                {% set esta_agotado = stock.CantidadProducto <= 0 %}
+                {% set es_minimo = not esta_agotado and (stock.CantidadProducto <= (stock.producto.StockMinimo or 0)) %}
+                <tr>
+                    <td>{{ stock.producto.Codigo }}</td>
+                    <td>{{ stock.producto.NombreProducto.strip() if stock.producto.NombreProducto else '' }}</td>
+                    <td>{{ stock.producto.Descripcion.strip() if stock.producto.Descripcion else '' }}</td>
+                    <td style="text-align: right;">{{ stock.CantidadProducto }}</td>
+                    <td style="text-align: right;">{{ stock.producto.StockMinimo }}</td>
+                    <td style="text-align: right;">{{ "%.2f"|format(stock.producto.PrecioDeContado|float) }}</td>
+                    <td style="text-align: right;">{{ "%.2f"|format(stock.producto.PrecioCredito|float) }}</td>
+                    <td>
+                        {% if esta_agotado %}
+                            Agotado
+                        {% elif es_minimo %}
+                            Stock Bajo
+                        {% else %}
+                            Normal
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="8" style="text-align: center;">No se encontraron registros de inventario.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div id="footer_content">
+        Página <pdf:pagenumber> de <pdf:pagecount>
+    </div>
+
+</body>
+</html>

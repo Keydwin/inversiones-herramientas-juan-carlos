@@ -1472,3 +1472,14 @@ tr.fila-minimo:hover td {
     vertical-align: middle;
 }
 
+.badge-disponible{
+    display: inline-block;
+    background-color: #10a37f;
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75em;
+    font-weight: 600;
+    margin-left: 8px;
+    vertical-align: middle;
+}

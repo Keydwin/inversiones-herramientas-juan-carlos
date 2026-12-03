@@ -72,11 +72,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Register
 
     // Cedula input
-    const inputCedula = document.getElementById('Cedula');
-    if (inputCedula) {
-        inputCedula.maxLength = 9;
-        inputCedula.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    const Cedula = document.getElementById('Cedula');
+    if (Cedula) {
+        Cedula.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/[^0-9]/g, '');
+            if (value.length > 12) {
+                value = value.slice(0, 12);
+            }
+            e.target.value = value;
         });
     }
 
@@ -99,11 +102,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Telefono input
-    const inputTelefono = document.getElementById('Telefono');
-    if (inputTelefono) {
-        inputTelefono.maxLength = 11;
-        inputTelefono.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    const Telefono = document.getElementById('Telefono');
+    if (Telefono) {
+        Telefono.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/[^0-9]/g, '');
+            if (value.length > 11) {
+                value = value.slice(0, 11);
+            }
+            e.target.value = value;
         });
     }
 
@@ -120,11 +126,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Update
 
     // Update Cedula input
-    const inputUpdateCedula = document.getElementById('UpdateCedula');
-    if (inputUpdateCedula) {
-        inputUpdateCedula.maxLength = 9;
-        inputUpdateCedula.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    const UpdateCedula = document.getElementById('Cedula');
+    if (UpdateCedula) {
+        UpdateCedula.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/[^0-9]/g, '');
+            if (value.length > 12) {
+                value = value.slice(0, 12);
+            }
+            e.target.value = value;
         });
     }
 
@@ -147,11 +156,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Update Telefono input
-    const inputUpdateTelefono = document.getElementById('UpdateTelefono');
-    if (inputUpdateTelefono) {
-        inputUpdateTelefono.maxLength = 11;
-        inputUpdateTelefono.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+
+    const UptadeTelefono = document.getElementById('Telefono');
+    if (UptadeTelefono) {
+        UptadeTelefono.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/[^0-9]/g, '');
+            if (value.length > 11) {
+                value = value.slice(0, 11);
+            }
+            e.target.value = value;
         });
     }
 
