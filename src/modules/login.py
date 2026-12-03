@@ -22,7 +22,7 @@ def _obtener_credenciales():
 def login():
     # Render login page and authenticate user
     if session.get('usuario_id') and request.method == 'GET':
-        return redirect(url_for('product.query_products'))
+        return redirect(url_for('inventory.query_inventory'))
 
     if request.method == 'GET':
         return render_template('login.html')
@@ -47,13 +47,13 @@ def login():
         actualizar_alerta_stock()
         
         if request.is_json:
-            return jsonify({'success': True, 'redirect': url_for('product.query_products')})
+            return jsonify({'success': True, 'redirect': url_for('inventory.query_inventory')})
             session['alerta_stock_critico'] = criticos
 
         if request.is_json:
-            return jsonify({'success': True, 'redirect': url_for('product.query_products')})
+            return jsonify({'success': True, 'redirect': url_for('inventory.query_inventory')})
 
-        return redirect(url_for('product.query_products'))
+        return redirect(url_for('inventory.query_inventory'))
 
     if request.is_json:
         return jsonify({'success': False, 'error': 'Usuario o contraseña incorrectos.'}), 401

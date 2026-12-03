@@ -36,8 +36,9 @@ function openUpdateModal(id, nombre, idTrabajador, password) {
     const UpdateNombreUsuario = document.getElementById('UpdateNombreUsuario');
     const UpdateIdTrabajador = document.getElementById('UpdateIdTrabajador');
     const UpdatePassword = document.getElementById('UpdatePassword');
+    const UpdatePrivilegios = document.getElementById('UpdatePrivilegios');
 
-    if (UpdateUserModal && UpdateUserForm && UpdateNombreUsuario && closeUpdateUserBtn) {
+    if (UpdateUserModal && UpdateUserForm && UpdateNombreUsuario && closeUpdateUserBtn && UpdatePrivilegios) {
         UpdateUserForm.action = `/usuarios/update_user/${id}`;
         UpdateNombreUsuario.value = nombre;
         if (UpdatePassword) UpdatePassword.value = password;

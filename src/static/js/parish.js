@@ -73,14 +73,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (parishInput) {
         parishInput.maxLength = 35;
         parishInput.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ ]/g, '');
+            e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]/g, '');
         });
     }
 
     if (UpdateParish) {
         UpdateParish.maxLength = 35;
         UpdateParish.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ ]/g, '');
+            e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]/g, '');
         });
     }
 });

@@ -57,10 +57,10 @@ def get_ubicacion_parroquia(id_parroquia):
 @client_blueprint.route('/clientes/register_client', methods=['POST'])
 def register_client():
     try:
-        cedula = int(request.form.get('Cedula', 0))
+        cedula = request.form.get('Cedula', "")
         nombre = request.form.get('Nombre', '').strip()
         apellido = request.form.get('Apellido', '').strip()
-        telefono = int(request.form.get('Telefono', 0))
+        telefono = (request.form.get('Telefono', ""))
         id_parroquia = request.form.get('IdParroquia')
         direccion = request.form.get('Direccion', '').strip()
 
@@ -91,9 +91,9 @@ def register_client():
             db.session.commit()
             flash('Cliente registrado con éxito.', 'success')
 
-    except Exception:
+    except Exception as e:
         db.session.rollback()
-        flash('Error al intentar registrar el cliente', 'danger')
+        flash(f'Error al intentar registrar el cliente: {str(e)}', 'danger')
 
     return redirect(url_for('client.query_clients'))
 

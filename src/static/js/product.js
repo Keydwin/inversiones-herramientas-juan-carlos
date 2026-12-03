@@ -103,6 +103,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Stockmin input 
+    const StockMinimo = document.getElementById('StockMinimo');
+    if (StockMinimo) {
+        StockMinimo.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/[^0-9]/g, '');
+            if (value.length > 3) {
+                value = value.slice(0, 3);
+            }
+            e.target.value = value;
+        });
+    }
 
 
     const editModal = document.getElementById('EditProductModal');
@@ -202,6 +213,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+        // Stockmin input 
+    const StockMinimoEdicion = document.getElementById('StockMinimoEdicion');
+    if (StockMinimoEdicion) {
+        StockMinimoEdicion.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/[^0-9]/g, '');
+            if (value.length > 3) {
+                value = value.slice(0, 3);
+            }
+            e.target.value = value;
+        });
+    }
 
     const deleteModal = document.getElementById('DeleteProductModal');
     const closeDeleteBtn = document.getElementById('closeDeleteProductBtn');

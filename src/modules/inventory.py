@@ -76,6 +76,67 @@ def actualizar_alerta_stock():
     else:
         session.pop('alerta_stock_critico', None)
 
+
+
+
+
+@inventory_blueprint.route('/inventario/reporte')
+def generate_inventory_report():
+    busqueda = request.args.get('inventory', '', type=str).strip()
+    solo_criticos = request.args.get('criticos', '0', type=str)
+
+    prioridad_stock = case(
+        (Inventario.CantidadProducto <= func.coalesce(Producto.StockMinimo, 0), 0),
+        else_=1
+    )
+
+    query = db.select(Inventario)\
+        .join(Producto, Inventario.IdProducto == Producto.IdProducto)\
+        .join(Marca, Producto.IdMarca == Marca.IdMarca)\
+        .options(
+            joinedload(Inventario.producto).joinedload(Producto.marca)
+        )
+
+    if busqueda:
+        query = query.where(
+            or_(
+                Producto.NombreProducto.ilike(f'%{busqueda}%'),
+                Producto.Codigo.ilike(f'%{busqueda}%'),
+                db.cast(Producto.IdProducto, db.String).ilike(f'%{busqueda}%')
+            )
+        )
+
+    if solo_criticos == '1':
+        query = query.where(
+            Inventario.CantidadProducto <= func.coalesce(Producto.StockMinimo, 0)
+        )
+
+    query = query.order_by(
+        prioridad_stock.asc(),
+        Producto.NombreProducto.asc()
+    )
+
+    items = db.session.scalars(query).all()
+    ruta_static = os.path.join(current_app.root_path, 'static')
+
+    html_renderizado = render_template(
+        'pdf_inventory.html',
+        items=items,
+        base_dir=ruta_static,
+        filtros={'inventory': busqueda, 'criticos': solo_criticos}
+    )
+    output_memoria = io.BytesIO()
+    pisa_status = pisa.CreatePDF(html_renderizado, dest=output_memoria)
+
+    if pisa_status.err:
+        return "Error al generar el PDF de inventario", 500
+
+    output_memoria.seek(0)
+    response = make_response(output_memoria.getvalue())
+    response.headers['Content-Type'] = 'application/pdf'
+    response.headers['Content-Disposition'] = 'attachment; filename=reporte_inventario.pdf'
+    return response
+
 """@trademark_blueprint.route('/marcas/trademark_report')
 def generate_trademark_report():
     # Get data from PostgreSQL

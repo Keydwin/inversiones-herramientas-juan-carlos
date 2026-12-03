@@ -44,6 +44,7 @@ def register_user():
     username = request.form.get('NombreUsuario', '').strip()
     id_trabajador = request.form.get('IdTrabajador')
     password = request.form.get('password', '').strip()
+    privilegios = request.form.get('Privilegios')
 
     existe_usuario = Usuario.query.filter_by(NombreUsuario=username).first()
     if existe_usuario:
@@ -60,7 +61,8 @@ def register_user():
         new_user = Usuario(
             NombreUsuario=username,
             IdTrabajador=id_trabajador,
-            Password=password
+            Password=password,
+            Privilegios=privilegios
         )
         db.session.add(new_user)
         db.session.commit()
