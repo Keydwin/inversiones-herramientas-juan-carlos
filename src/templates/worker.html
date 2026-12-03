@@ -66,6 +66,8 @@
                             <th>Teléfono</th>
                             <th>Puesto de Trabajo</th>
                             <th>Sueldo</th>
+                            <th>Porcentaje de Comisión</th>
+                            <th>Estatus</th>
                             <th class="text-center">Acción</th>
                         </tr>
                     </thead>
@@ -78,9 +80,18 @@
                                 <td>{{ worker.persona.Telefono }}</td>
                                 <td>{{ worker.puesto_trabajo.NombrePuestoTrabajo|trim }}</td>
                                 <td>{{ "%.2f"|format(worker.puesto_trabajo.Sueldo) if worker.puesto_trabajo.Sueldo else 'N/A' }}</td>
-                                {% if worker.Estatus %}
+                                <td>{{ "%.2f"|format(worker.ComisionesPorVenta) if worker.ComisionesPorVenta else 'N/A' }}</td>
+                                <td> {% if worker.Estatus == 1 %} Activo {% else %} Inactivo {% endif %} </td>
+                                {% if worker.Estatus == 1 %}
                                 <td class="text-center">
-                                    <button class="action-btn edit-btn" onclick="openUpdateModal('{{ worker.IdTrabajador }}', '{{ worker.persona.Cedula }}', '{{ worker.persona.Nombre|trim }}', '{{ worker.persona.Apellido|trim }}', '{{ worker.persona.Telefono }}', '{{ worker.IdPuestoTrabajo }}')">
+                                    <button class="action-btn edit-btn"  data-id="{{ worker.IdTrabajador }}"
+                                    data-cedula="{{ worker.persona.Cedula }}"
+                                    data-nombre="{{ worker.persona.Nombre|trim }}"
+                                    data-apellido="{{ worker.persona.Apellido|trim }}"
+                                    data-telefono="{{ worker.persona.Telefono }}"
+                                    data-puesto="{{ worker.IdPuestoTrabajo }}"
+                                    data-comisiones="{{ worker.ComisionesPorVenta if worker.ComisionesPorVenta is not none else '' }}"
+                                    onclick="openUpdateModal(this)">
                                         <span class="material-symbols-outlined">edit</span>Editar
                                     </button>
                                     <button class="action-btn delete-btn" onclick="openDeleteModal('{{ worker.IdTrabajador }}')">
@@ -89,15 +100,17 @@
                                 </td>
                                 {% else %}
                                 <td class="text-center">
-                                    <button class="action-btn edit-btn">
-                                        <span class="material-symbols-outlined">edit</span>Activar
-                                    </button>
+                                    <form action="{{ url_for('worker.activate_worker', IdTrabajador=worker.IdTrabajador) }}" method="POST" style="display: inline;">
+                                        <button class="action-btn edit-btn" type="submit">
+                                            <span class="material-symbols-outlined">edit</span>Activar
+                                        </button>
+                                    </form>
                                 </td>
                                 {% endif %}
                             </tr>
                         {% else %}
                             <tr>
-                                <td colspan="6" class="text-center">No se encontraron trabajadores registrados</td>
+                                <td colspan="8" class="text-center">No se encontraron trabajadores registrados</td>
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -155,7 +168,12 @@
                         {% endfor %}
                     </select>
                 </div>
-                
+
+                <div class="form-group">
+                    <label for="Comision">Porcentaje de Comisión por venta </label>
+                    <input type="number" id="Comision" name="Comision" placeholder="Ingrese la comisión">
+                </div>
+
                 <div class="form-error"></div>
 
                 <div class="actions">
@@ -199,6 +217,11 @@
                     </select>
                 </div>
 
+                <div class="form-group">
+                    <label for="UpdateComision">Porcentaje de Comisión por venta </label>
+                    <input type="number" id="UpdateComision" name="Comision" placeholder="Ingrese la comisión">
+                </div>
+
                 <div class="form-error"></div>
 
                 <div class="actions">
@@ -214,7 +237,7 @@
             <h2>Desactivar Trabajador</h2>
             <form id="DeleteWorkerForm" action="" method="POST">
                 <div class="form-group">
-                    <p>¿Está seguro de que desea desactivar a este trabajador?</p>
+                    <p>¿Está seguro de que desea desactivar a este trabajador (Se borrara cualquier usuarioa asignado a el)?</p>
                 </div>
                 
                 <div class="actions">

@@ -1,3 +1,4 @@
+from datetime import date
 import io, os
 from flask import Blueprint, render_template, redirect, url_for, request, flash, make_response, current_app, jsonify
 from models import db, Cliente, Persona, Parroquia, Estado, Municipio
@@ -57,13 +58,29 @@ def get_ubicacion_parroquia(id_parroquia):
 @client_blueprint.route('/clientes/register_client', methods=['POST'])
 def register_client():
     try:
-        cedula = int(request.form.get('Cedula', 0))
+        cedula = request.form.get('Cedula', '').strip()
         nombre = request.form.get('Nombre', '').strip()
         apellido = request.form.get('Apellido', '').strip()
-        telefono = int(request.form.get('Telefono', 0))
+        telefono = request.form.get('Telefono', '').strip()
         id_parroquia = request.form.get('IdParroquia')
         direccion = request.form.get('Direccion', '').strip()
 
+        #validar que ningun campo obligatorio este vacio
+        campos_obligatorios = {
+            "cedula": cedula,
+            "nombre": nombre,
+            "apellido": apellido,
+            "telefono": telefono,
+            "parroquia": id_parroquia,
+            "direccion": direccion
+        }
+
+        faltantes = [campo for campo, valor in campos_obligatorios.items() if not valor]
+        if faltantes:
+            flash(f"Los siguientes campos son obligatorios: {', '.join(faltantes)}", "danger")
+            return redirect(url_for('client.query_clients'))
+
+        
         persona = Persona.query.filter_by(Cedula=cedula).first()
 
         if not persona:
@@ -102,13 +119,20 @@ def update_client(IdCliente):
     try:
         client = Cliente.query.get_or_404(IdCliente)
         
-        client.persona.Cedula = int(request.form.get('Cedula', 0))
+        client.persona.Cedula = request.form.get('Cedula', '').strip()    
         client.persona.Nombre = request.form.get('Nombre', '').strip()
         client.persona.Apellido = request.form.get('Apellido', '').strip()
-        client.persona.Telefono = int(request.form.get('Telefono', 0))
+        client.persona.Telefono = request.form.get('Telefono', '').strip()
         
         client.IdParroquia = request.form.get('IdParroquia')
         client.Direccion = request.form.get('Direccion', '').strip()
+
+        # Validar que la nueva cédula no pertenezca a otro cliente
+        cedula_cliente = request.form.get('Cedula', '').strip()
+        existing_persona = Persona.query.filter_by(Cedula=cedula_cliente).first()
+        if existing_persona and existing_persona.IdPersona != client.IdPersona:
+            flash('La cédula ingresada ya pertenece a otro cliente.', 'danger')
+            return redirect(url_for('client.query_clients'))
 
         db.session.commit()
         flash('Cliente modificado con éxito.', 'success')
@@ -151,9 +175,9 @@ def generate_client_report():
         return "Error al generar el PDF", 500
         
     output_memoria.seek(0)
-    
+    fecha = date.today().strftime("%Y-%m-%d")
     response = make_response(output_memoria.getvalue())
     response.headers['Content-Type'] = 'application/pdf'
-    response.headers['Content-Disposition'] = 'attachment; filename=reporte_clientes.pdf'
+    response.headers['Content-Disposition'] = f'attachment; filename=reporte_clientes_{fecha}.pdf'
     
     return response

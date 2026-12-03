@@ -132,7 +132,10 @@ def guardar_referencia_bancaria(id_nomina):
                     monto_decimal = Decimal(str(monto_total_nomina))
 
                     # C) Creamos el registro para el Libro Diario
+                    ultimo_asiento = db.session.query(db.func.max(LibroDiario.NumeroDeAsentamiento)).scalar()
+                    siguiente_asiento = (ultimo_asiento or 0) + 1   
                     nuevo_asiento = LibroDiario(
+                        NumeroDeAsentamiento=siguiente_asiento,
                         Fecha=date.today(), # Fecha del día en que se ejecuta el pago real
                         Concepto=f"PAGO DE NÓMINA CORRESPONDIENTE AL PERIODO {nomina_principal.FechaNomina.strftime('%d/%m/%Y')}",
                         Debe=monto_decimal,

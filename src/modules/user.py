@@ -24,9 +24,12 @@ def query_users():
     trabajadores_ocupados_ids = [u.IdTrabajador for u in Usuario.query.with_entities(Usuario.IdTrabajador).all()]
     
     # Filtrar solo los trabajadores disponibles
-    trabajadores_disponibles = Trabajador.query.filter(
-        ~Trabajador.IdTrabajador.in_(trabajadores_ocupados_ids)
-    ).all() if trabajadores_ocupados_ids else Trabajador.query.all()
+
+    trabajadores_disponibles = Trabajador.query.filter(Trabajador.Estatus == True)
+
+    trabajadores_disponibles = trabajadores_disponibles.filter(
+    ~Trabajador.IdTrabajador.in_(trabajadores_ocupados_ids)
+    ).all() if trabajadores_ocupados_ids else trabajadores_disponibles.all()
 
     trabajadores = Trabajador.query.all()
 
@@ -44,6 +47,7 @@ def register_user():
     username = request.form.get('NombreUsuario', '').strip()
     id_trabajador = request.form.get('IdTrabajador')
     password = request.form.get('password', '').strip()
+    privilegios = int(request.form.get('privilegios', ''))
 
     existe_usuario = Usuario.query.filter_by(NombreUsuario=username).first()
     if existe_usuario:
@@ -55,12 +59,13 @@ def register_user():
         flash("El trabajador seleccionado ya tiene un usuario asignado", "danger")
         return redirect(url_for('user.query_users'))
 
-    if username and id_trabajador and password:
+    if username and id_trabajador and password and privilegios:
         # Se guarda la contraseña tal cual en texto plano
         new_user = Usuario(
             NombreUsuario=username,
             IdTrabajador=id_trabajador,
-            Password=password
+            Password=password,
+            Privilegios=privilegios
         )
         db.session.add(new_user)
         db.session.commit()
@@ -74,6 +79,7 @@ def update_user(IdUsuario):
     username = request.form.get('NombreUsuario', '').strip()
     id_trabajador = request.form.get('IdTrabajador')
     password = request.form.get('password', '').strip()
+    privilegios = int(request.form.get('privilegios', ''))
 
     if username:
         user.NombreUsuario = username
@@ -81,6 +87,9 @@ def update_user(IdUsuario):
         user.IdTrabajador = id_trabajador
     if password:
         user.password = password
+        
+    if privilegios is not None:
+        user.Privilegios = privilegios
 
     db.session.commit()
     flash('Usuario modificado con éxito.', 'success')

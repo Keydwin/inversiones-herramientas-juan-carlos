@@ -65,10 +65,12 @@ class LibroDiario(db.Model):
 
     IdCompra = db.Column(db.Integer, db.ForeignKey('compra.IdCompra'), nullable=True)
     IdVenta = db.Column(db.Integer, db.ForeignKey('venta.IdVenta'), nullable=True)
+    IdNomina= db.Column(db.Integer, db.ForeignKey('nomina.IdNomina'), nullable=True)
 
 
     compra = db.relationship('Compra', backref=db.backref('asientos_diarios', lazy=True))
     venta = db.relationship('Venta', backref=db.backref('asientos_diarios', lazy=True))
+    nomina = db.relationship('Nomina', backref=db.backref('asientos_diarios', lazy=True))
 
 class Marca(db.Model):
     __tablename__ = 'marca'
@@ -98,10 +100,10 @@ class Persona(db.Model):
     __tablename__ = 'persona'
     
     IdPersona = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    Cedula = db.Column(db.Integer, nullable=False)
+    Cedula = db.Column(db.String(15), nullable=False)
     Nombre = db.Column(db.String(255), nullable=False)
     Apellido = db.Column(db.String(255), nullable=False)
-    Telefono = db.Column(db.Integer, nullable=False)
+    Telefono = db.Column(db.String(15), nullable=False)
 
 
 class Producto(db.Model):

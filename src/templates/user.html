@@ -49,6 +49,7 @@
                             <th>Usuario</th>
                             <th>Trabajador</th>
                             <th>Cédula</th>
+                            <th>Nivel de Privilegios</th>
                             <th class="text-center">Acción</th>
                         </tr>
                     </thead>
@@ -58,8 +59,9 @@
                                 <td data-buscar="nombre">{{ user.NombreUsuario|trim }}</td>
                                 <td>{{ user.trabajador.persona.Nombre|trim }} {{ user.trabajador.persona.Apellido|trim }}</td>
                                 <td>V-{{ user.trabajador.persona.Cedula }}</td>
+                                <td>{{ user.Privilegios }}</td>
                                 <td class="text-center">
-                                    <button class="action-btn edit-btn" onclick="openUpdateModal('{{ user.IdUsuario }}', '{{ user.NombreUsuario|trim }}', '{{ user.IdTrabajador }}', '{{ user.password|trim }}')">
+                                    <button class="action-btn edit-btn" onclick="openUpdateModal('{{ user.IdUsuario }}', '{{ user.NombreUsuario|trim }}', '{{ user.IdTrabajador }}', '{{ user.password|trim }}', '{{ user.Privilegios }}')">
                                         <span class="material-symbols-outlined">edit</span>Editar
                                     </button>
                                     <button class="action-btn delete-btn" onclick="openDeleteModal('{{ user.IdUsuario }}')">
@@ -117,6 +119,16 @@
                     <label for="password">Contraseña</label>
                     <input type="text" id="password" name="password" placeholder="Ingrese la contraseña">
                 </div>
+
+                <div class="form-group">
+                    <label for="privilegios">Nivel dePrivilegios</label>
+                    <select name="privilegios" id="Privilegios">
+                        <option value="">Seleccione un nivel de privilegios</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
                 
                 <div class="form-error"></div>
 
@@ -151,6 +163,16 @@
                 <div class="form-group">
                     <label for="UpdatePassword">Contraseña</label>
                     <input type="text" id="UpdatePassword" name="password" placeholder="Ingrese la contraseña" >
+                </div>
+
+                <div class="form-group">
+                    <label for="UpdatePrivilegios">Nivel de Privilegios</label>
+                    <select id="UpdatePrivilegios" name="privilegios">
+                        <option value="">Seleccione un nivel de privilegios</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
                 </div>
 
                 <div class="form-error"></div>

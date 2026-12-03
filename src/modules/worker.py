@@ -1,6 +1,6 @@
 import io, os
 from flask import Blueprint, render_template, redirect, url_for, request, flash, make_response, current_app
-from models import db, Trabajador, Persona, PuestoTrabajo
+from models import Usuario, db, Trabajador, Persona, PuestoTrabajo
 from sqlalchemy.exc import IntegrityError
 from xhtml2pdf import pisa
 
@@ -101,23 +101,28 @@ def update_worker(IdTrabajador):
     apellido = request.form.get('Apellido', '').strip()
     telefono = request.form.get('Telefono', '').strip()
     id_puesto = request.form.get('IdPuestoTrabajo', '').strip()
+    comisiones_por_venta = int(request.form.get('Comision', ''))
+
+    if comisiones_por_venta == ''  or comisiones_por_venta == 0:
+        comisiones_por_venta = None
 
     if cedula and nombre and apellido and telefono and id_puesto:
         try:
             # Verify if Cédula belongs to another Persona
-            existing_persona = Persona.query.filter(Persona.Cedula == int(cedula), Persona.IdPersona != worker.IdPersona).first()
+            existing_persona = Persona.query.filter(Persona.Cedula == cedula, Persona.IdPersona != worker.IdPersona).first()
             if existing_persona:
                 flash('La cédula ingresada pertenece a otra persona.', 'danger')
                 return redirect(url_for('worker.query_workers'))
 
             # Update associated Persona data
-            worker.persona.Cedula = int(cedula)
+            worker.persona.Cedula = cedula
             worker.persona.Nombre = nombre
             worker.persona.Apellido = apellido
-            worker.persona.Telefono = int(telefono)
+            worker.persona.Telefono = telefono
             
             # Update job position reference
             worker.IdPuestoTrabajo = int(id_puesto)
+            worker.ComisionesPorVenta = comisiones_por_venta
 
             db.session.commit()
             flash('Trabajador modificado con éxito.', 'success')
@@ -132,10 +137,18 @@ def update_worker(IdTrabajador):
 
 @worker_blueprint.route('/trabajadores/deactivate_worker/<int:IdTrabajador>', methods=['POST'])
 def deactivate_worker(IdTrabajador):
+    worker = Trabajador.query.get_or_404(IdTrabajador)
+    if not worker.Estatus:
+        flash('El trabajador ya está inactivo.', 'info')
+        return redirect(url_for('worker.query_workers'))
+    
     try:
-        # Locate worker and update status
-        worker = Trabajador.query.get_or_404(IdTrabajador)
         worker.Estatus = False
+        usuario = Usuario.query.filter_by(IdTrabajador=worker.IdTrabajador).first()
+        
+        if usuario:
+            db.session.delete(usuario)
+
         db.session.commit()
         flash('Trabajador desactivado exitosamente.', 'success')
 
@@ -143,6 +156,25 @@ def deactivate_worker(IdTrabajador):
     except Exception:
         db.session.rollback()
         flash('Error al intentar desactivar el trabajador.', 'danger')
+
+    return redirect(url_for('worker.query_workers'))
+
+@worker_blueprint.route('/trabajadores/activar_trabajador/<int:IdTrabajador>', methods=['POST'])
+def activate_worker(IdTrabajador):
+    worker = Trabajador.query.get_or_404(IdTrabajador)
+    
+    if worker.Estatus:
+        flash('El trabajador ya está activo.', 'info')
+        return redirect(url_for('worker.query_workers'))
+    
+    try:
+        worker.Estatus = True
+        db.session.commit()
+        flash('Trabajador activado exitosamente.', 'success')
+
+    except Exception:
+        db.session.rollback()
+        flash('Error al intentar activar el trabajador.', 'danger')
 
     return redirect(url_for('worker.query_workers'))
 

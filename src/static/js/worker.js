@@ -94,7 +94,15 @@ document.addEventListener('DOMContentLoaded', () => {
 // GLOBAL TABLES FUNCTIONS (TRABAJADORES)
 
 // Open update modal and populate input controls
-function openUpdateModal(id, cedula, nombre, apellido, telefono, idPuesto) {
+function openUpdateModal(button) {
+    const id = button.getAttribute('data-id');
+    const cedula = button.getAttribute('data-cedula');
+    const nombre = button.getAttribute('data-nombre');
+    const apellido = button.getAttribute('data-apellido');
+    const telefono = button.getAttribute('data-telefono');
+    const idPuesto = button.getAttribute('data-puesto');
+    const comision = button.getAttribute('data-comisiones');
+
     const UpdateWorkerModal = document.getElementById('UpdateWorkerModal');
     const UpdateWorkerForm = document.getElementById('UpdateWorkerForm');
     const closeUpdateWorkerBtn = document.getElementById('closeUpdateWorkerBtn');
@@ -104,6 +112,7 @@ function openUpdateModal(id, cedula, nombre, apellido, telefono, idPuesto) {
     const UpdateApellido = document.getElementById('UpdateApellido');
     const UpdateTelefono = document.getElementById('UpdateTelefono');
     const UpdateIdPuestoTrabajo = document.getElementById('UpdateIdPuestoTrabajo');
+    const UpdateComisionesPorVenta = document.getElementById('UpdateComision');
 
     if (UpdateWorkerModal && UpdateWorkerForm && closeUpdateWorkerBtn) {
         UpdateWorkerForm.action = `/trabajadores/update_worker/${id}`;
@@ -113,6 +122,7 @@ function openUpdateModal(id, cedula, nombre, apellido, telefono, idPuesto) {
         if (UpdateApellido) UpdateApellido.value = apellido;
         if (UpdateTelefono) UpdateTelefono.value = telefono;
         if (UpdateIdPuestoTrabajo) UpdateIdPuestoTrabajo.value = idPuesto;
+        if (UpdateComisionesPorVenta) UpdateComisionesPorVenta.value = comision;
 
         UpdateWorkerModal.classList.add('active');
         

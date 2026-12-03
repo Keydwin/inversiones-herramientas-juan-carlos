@@ -29,18 +29,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-function openUpdateModal(id, nombre, idTrabajador, password) {
+function openUpdateModal(id, nombre, idTrabajador, password, privilegios) {
     const UpdateUserModal = document.getElementById('UpdateUserModal');
     const UpdateUserForm = document.getElementById('UpdateUserForm');
     const closeUpdateUserBtn = document.getElementById('closeUpdateUserBtn');
     const UpdateNombreUsuario = document.getElementById('UpdateNombreUsuario');
     const UpdateIdTrabajador = document.getElementById('UpdateIdTrabajador');
     const UpdatePassword = document.getElementById('UpdatePassword');
+    const UpdatePrivilegios = document.getElementById('UpdatePrivilegios');
 
     if (UpdateUserModal && UpdateUserForm && UpdateNombreUsuario && closeUpdateUserBtn) {
         UpdateUserForm.action = `/usuarios/update_user/${id}`;
         UpdateNombreUsuario.value = nombre;
         if (UpdatePassword) UpdatePassword.value = password;
+        if (UpdatePrivilegios) UpdatePrivilegios.value = privilegios;
 
 
         if (UpdateIdTrabajador) {
