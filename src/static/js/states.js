@@ -17,14 +17,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (stateInput) {
         stateInput.maxLength = 35;
         stateInput.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ ]/g, '');
+            e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]/g, '');
         });
     }
 
     if (UpdateState) {
         UpdateState.maxLength = 35;
         UpdateState.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ ]/g, '');
+            e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]/g, '');
         });
     }
 })

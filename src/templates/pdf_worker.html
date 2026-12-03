@@ -11,7 +11,9 @@
         <tr>
             <td>
                 <div class="title">Inversiones Herramientas Juan Carlos</div>
-                <div class="subtitle">Reporte de Trabajadores</div>
+                <div class="subtitle">
+                    Reporte de Trabajadores {{ 'Inactivos' if status_filter == 'inactive' else 'Activos' }}
+                </div>
             </td>
         </tr>
     </table>
@@ -31,7 +33,7 @@
             {% for worker in workers %}
             <tr>
                 <td>{{ worker.persona.Cedula }}</td>
-                <td>{{ worker.persona.Nombre|trim }} {{ worker.persona.Apellido|trim }}</td>
+                <td>{{ worker.persona.Nombre|trim }}</td>
                 <td>{{ worker.persona.Apellido|trim }}</td>
                 <td>{{ worker.persona.Telefono }}</td>
                 <td>{{ worker.puesto_trabajo.NombrePuestoTrabajo|trim }}</td>
@@ -39,7 +41,7 @@
             </tr>
             {% else %}
             <tr>
-                <td colspan="5" style="text-align: center;">No hay trabajadores registrados</td>
+                <td colspan="6" style="text-align: center;">No hay trabajadores registrados</td>
             </tr>
             {% endfor %}
         </tbody>
