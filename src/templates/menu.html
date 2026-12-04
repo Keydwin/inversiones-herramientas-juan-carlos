@@ -23,9 +23,6 @@
                         <a href="{{ url_for('sell.query_sales') }}" class="submenu-item">- Venta</a>
                         <a href="{{ url_for('delivery.query_deliveries') }}" class="submenu-item">- Entregas</a>
                         <a href="{{ url_for('client.query_clients') }}" class="submenu-item">- Clientes</a>
-                        <a href="{{ url_for('state.query_states') }}" class="submenu-item">- Estados</a>
-                        <a href="{{ url_for('municipality.query_municipalities') }}" class="submenu-item">- Municipios</a>
-                        <a href="{{ url_for('parish.query_parishes') }}" class="submenu-item">- Parroquias</a>
                     </div>
                 </div>
                 {% if session.get('privilegios') == 2 or session.get('privilegios') == 3 %}
