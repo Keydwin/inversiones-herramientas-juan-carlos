@@ -39,17 +39,17 @@
                 
                 <button class="btn-register" id="openWorkerModalBtn">Registrar</button>
                 
-                <a class="btn-report" id="btnGenerarPdf" target="_self" href="{{ url_for('worker.generate_worker_report') }}">
+                <a class="btn-report" id="btnGenerarPdf" target="_self" href="{{ url_for('worker.generate_worker_report', status=status_filter) }}">
                     <span class="material-symbols-outlined">picture_as_pdf</span>
                     Generar reporte de Trabajadores
                 </a>
                 {% if status_filter == 'active' %}
-                <a class="btn-report" id="btnGenerarPdf" target="_self" href="{{ url_for('worker.query_workers', status='inactive') }}>">
+                <a class="btn-report" id="btnMostrarInactivos" target="_self" href="{{ url_for('worker.query_workers', status='inactive') }}">
                     <span class="material-symbols-outlined">info</span>
                     Mostrar Trabajadores inactivos
                 </a>
                 {% else %}
-                <a class="btn-report" id="btnGenerarPdf" target="_self" href="{{ url_for('worker.query_workers', status='active') }}">
+                <a class="btn-report" id="btnMostrarActivos" target="_self" href="{{ url_for('worker.query_workers', status='active') }}">
                     <span class="material-symbols-outlined">info</span>
                     Mostrar Trabajadores activos
                 </a>
@@ -110,7 +110,7 @@
                             </tr>
                         {% else %}
                             <tr>
-                                <td colspan="8" class="text-center">No se encontraron trabajadores registrados</td>
+                                <td colspan="9" class="text-center">No se encontraron trabajadores registrados</td>
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -119,7 +119,7 @@
 
             <div class="pagination-container">
                 {% if pagination.has_prev %}
-                    <a href="{{ url_for('worker.query_workers', page=pagination.page - 1, worker=search_query) }}" class="btn-page">Anterior</a>
+                    <a href="{{ url_for('worker.query_workers', page=pagination.page - 1, worker=search_query, status=status_filter) }}" class="btn-page">Anterior</a>
                 {% else %}
                     <span class="btn-page disabled">Anterior</span>
                 {% endif %}
@@ -127,7 +127,7 @@
                 <span class="page-indicator">Página {{ pagination.page }} de {{ pagination.pages if pagination.pages > 0 else 1 }}</span>
 
                 {% if pagination.has_next %}
-                    <a href="{{ url_for('worker.query_workers', page=pagination.page + 1, worker=search_query) }}" class="btn-page">Siguiente</a>
+                    <a href="{{ url_for('worker.query_workers', page=pagination.page + 1, worker=search_query, status=status_filter) }}" class="btn-page">Siguiente</a>
                 {% else %}
                     <span class="btn-page disabled">Siguiente</span>
                 {% endif %}

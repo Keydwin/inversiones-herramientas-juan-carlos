@@ -160,7 +160,6 @@ def deactivate_worker(IdTrabajador):
         db.session.commit()
         flash('Trabajador desactivado exitosamente.', 'success')
 
-
     except Exception:
         db.session.rollback()
         flash('Error al intentar desactivar el trabajador.', 'danger')
@@ -190,14 +189,28 @@ def activate_worker(IdTrabajador):
 @worker_blueprint.route('/trabajadores/worker_report')
 @requiere_rol((2, 3))
 def generate_worker_report():
-    # Query all workers sorted by name
-    workers = Trabajador.query.join(Persona).order_by(Persona.Nombre.asc()).all()
+    status_filter = request.args.get('status', 'active', type=str)
+    is_active = (status_filter != 'inactive')
+
+    # Query workers filtered by status and sorted by name
+    workers = (
+        Trabajador.query
+        .join(Persona)
+        .filter(Trabajador.Estatus == is_active)
+        .order_by(Persona.Nombre.asc())
+        .all()
+    )
     
     # Path to static CSS folder
     ruta_static = os.path.join(current_app.root_path, 'static')
     
-    # Render PDF template with dataset
-    html_renderizado = render_template('pdf_worker.html', workers=workers, base_dir=ruta_static)
+    # Render PDF template with dataset and active status filter
+    html_renderizado = render_template(
+        'pdf_worker.html',
+        workers=workers,
+        base_dir=ruta_static,
+        status_filter=status_filter
+    )
     
     # Create in-memory stream buffer
     output_memoria = io.BytesIO()
@@ -210,8 +223,9 @@ def generate_worker_report():
         
     output_memoria.seek(0)
     
+    filename = 'reporte_trabajadores_inactivos.pdf' if not is_active else 'reporte_trabajadores_activos.pdf'
     response = make_response(output_memoria.getvalue())
     response.headers['Content-Type'] = 'application/pdf'
-    response.headers['Content-Disposition'] = 'attachment; filename=reporte_trabajadores.pdf'
+    response.headers['Content-Disposition'] = f'attachment; filename={filename}'
     
     return response

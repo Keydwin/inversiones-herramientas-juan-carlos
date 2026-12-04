@@ -88,45 +88,48 @@ def register_product():
 @requiere_rol((2, 3))
 def update_product(IdProducto):
     try:
-        # Search for the existing product in the database
         ExistingProduct = Producto.query.get_or_404(IdProducto)
-        
-        # Extract the data from the edit form
-        Codigo = str(request.form.get('Codigo').strip())
-        NombreProducto = request.form.get('NombreProducto').strip()
-        Descripcion = request.form.get('Descripcion').strip()
-        IdMarca = request.form.get('IdMarca').strip()
-        PrecioDeContado = request.form.get('PrecioDeContado').strip()
-        PrecioCredito = request.form.get('PrecioCredito').strip()
-        PorcenajeDeContado = request.form.get('PorcenajeDeContado').strip()
-        PorcentajeCredito = request.form.get('PorcentajeCredito').strip()
-        StockMinimo = request.form.get('StockMinimo').strip()
 
-        # Validate code duplicates (only if the code has changed)
-        if int(Codigo) != ExistingProduct.Codigo:
-            duplicate_check = Producto.query.filter_by(Codigo=int(Codigo)).first()
+        Codigo = (request.form.get('Codigo') or '').strip()
+        NombreProducto = (request.form.get('NombreProducto') or '').strip()
+        Descripcion = (request.form.get('Descripcion') or '').strip()
+        IdMarca = (request.form.get('IdMarca') or '').strip()
+        PrecioDeContado = (request.form.get('PrecioDeContado') or '').strip()
+        PrecioCredito = (request.form.get('PrecioCredito') or '').strip()
+        PorcenajeDeContado = (request.form.get('PorcenajeDeContado') or '').strip()
+        PorcentajeCredito = (request.form.get('PorcentajeCredito') or '').strip()
+        StockMinimo = (request.form.get('StockMinimo') or '').strip()
+
+        if not Codigo:
+            flash('El código del producto es obligatorio.', 'danger')
+            return redirect(url_for('product.query_products'))
+
+        current_code = (ExistingProduct.Codigo or '').strip()
+        if Codigo != current_code:
+            duplicate_check = Producto.query.filter(
+                Producto.Codigo == Codigo,
+                Producto.IdProducto != IdProducto
+            ).first()
             if duplicate_check:
                 flash('El nuevo código de producto ya está registrado por otro artículo.', 'danger')
                 return redirect(url_for('product.query_products'))
 
-        #  Update the attributes of the mapped object.
         ExistingProduct.Codigo = Codigo
         ExistingProduct.NombreProducto = NombreProducto
         ExistingProduct.Descripcion = Descripcion
-        ExistingProduct.IdMarca = IdMarca
+        ExistingProduct.IdMarca = int(IdMarca) if IdMarca else None
         ExistingProduct.PrecioDeContado = PrecioDeContado
         ExistingProduct.PrecioCredito = PrecioCredito
         ExistingProduct.PorcenajeDeContado = PorcenajeDeContado
         ExistingProduct.PorcentajeCredito = PorcentajeCredito
-        ExistingProduct.StockMinimo = StockMinimo
+        ExistingProduct.StockMinimo = int(StockMinimo) if StockMinimo else None
 
-        # Guardar los cambios en PostgreSQL
         db.session.commit()
         flash('Producto Modificado con éxito.', 'success')
 
     except Exception as e:
         db.session.rollback()
-        flash(f'Error al modificar el producto: {str(e)}', 'error')
+        flash(f'Error al modificar el producto: {str(e)}', 'danger')
 
     return redirect(url_for('product.query_products'))
 

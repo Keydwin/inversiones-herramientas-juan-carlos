@@ -17,14 +17,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (municipalityInput) {
         municipalityInput.maxLength = 35;
         municipalityInput.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ ]/g, '');
+            e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]/g, '');
         });
     }
 
     if (UpdateMunicipality) {
         UpdateMunicipality.maxLength = 35;
         UpdateMunicipality.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ ]/g, '');
+            e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]/g, '');
         });
     }
 });

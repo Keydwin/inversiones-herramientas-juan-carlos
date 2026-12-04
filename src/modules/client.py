@@ -108,9 +108,9 @@ def register_client():
             db.session.commit()
             flash('Cliente registrado con éxito.', 'success')
 
-    except Exception:
+    except Exception as e:
         db.session.rollback()
-        flash('Error al intentar registrar el cliente', 'danger')
+        flash(f'Error al intentar registrar el cliente: {str(e)}', 'danger')
 
     return redirect(url_for('client.query_clients'))
 
