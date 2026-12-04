@@ -4,10 +4,13 @@ from models import db, Proveedor
 from sqlalchemy.exc import IntegrityError
 from xhtml2pdf import pisa
 
+from modules.login import requiere_rol
+
 # Create the Blueprint for the supplier module
 supplier_blueprint = Blueprint('supplier', __name__)
 
 @supplier_blueprint.route('/proveedores')
+@requiere_rol((2, 3))
 def query_suppliers():
     # Get URL parameters for pagination and search
     page = request.args.get('page', 1, type=int)
@@ -29,6 +32,7 @@ def query_suppliers():
     return render_template('supplier.html', pagination=pagination, search_query=search_query)
 
 @supplier_blueprint.route('/proveedores/register_supplier', methods=['POST'])
+@requiere_rol((2, 3))
 def register_supplier():
     # Get values from form input
     supplier_name = request.form.get('NombreProveedor', '').strip()
@@ -55,6 +59,7 @@ def register_supplier():
     return redirect(url_for('supplier.query_suppliers'))
 
 @supplier_blueprint.route('/proveedores/update_supplier/<int:IdProveedor>', methods=['POST'])
+@requiere_rol((2, 3))
 def update_supplier(IdProveedor):
     # Search supplier in database or return 404
     supplier = Proveedor.query.get_or_404(IdProveedor)
@@ -72,6 +77,7 @@ def update_supplier(IdProveedor):
     return redirect(url_for('supplier.query_suppliers'))
 
 @supplier_blueprint.route('/proveedores/delete_supplier/<int:IdProveedor>', methods=['POST'])
+@requiere_rol((2, 3))
 def delete_supplier(IdProveedor):
     try:
         # Consult supplier model
@@ -91,6 +97,7 @@ def delete_supplier(IdProveedor):
     return redirect(url_for('supplier.query_suppliers'))
 
 @supplier_blueprint.route('/proveedores/supplier_report')
+@requiere_rol((2, 3))
 def generate_supplier_report():
     # Get data from database ordered by name
     suppliers = Proveedor.query.order_by(Proveedor.NombreProveedor.asc()).all()

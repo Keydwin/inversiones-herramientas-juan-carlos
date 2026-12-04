@@ -1,5 +1,5 @@
 import io, os
-from flask import Blueprint, render_template, redirect, url_for, request, flash, make_response, current_app
+from flask import Blueprint, render_template, redirect, session, url_for, request, flash, make_response, current_app
 from models import db, Usuario, Trabajador
 from sqlalchemy.exc import IntegrityError
 from xhtml2pdf import pisa
@@ -87,7 +87,7 @@ def update_user(IdUsuario):
         user.IdTrabajador = id_trabajador
     if password:
         user.password = password
-        
+
     if privilegios is not None:
         user.Privilegios = privilegios
 

@@ -5,10 +5,13 @@ from sqlalchemy.exc import IntegrityError
 import io, os
 from xhtml2pdf import pisa
 
+from modules.login import requiere_rol
+
 # Create the blueprint for the product module
 product_blueprint = Blueprint('product', __name__)
 
 @product_blueprint.route('/productos', methods=['GET'])
+@requiere_rol((2, 3))
 def query_products():
     # Get pagination and search parameters from URL
     page = request.args.get('page', 1, type=int)
@@ -31,6 +34,7 @@ def query_products():
     return render_template('product.html', pagination=pagination, search_query=search_query, brands=all_brands)
 
 @product_blueprint.route('/productos/registrar', methods=['POST'])
+@requiere_rol((2, 3))
 def register_product():
     try:
         # Get form inputs from active modal context
@@ -81,6 +85,7 @@ def register_product():
     return redirect(url_for('product.query_products'))
 
 @product_blueprint.route('/productos/modificar/<int:IdProducto>', methods=['POST'])
+@requiere_rol((2, 3))
 def update_product(IdProducto):
     try:
         # Search for the existing product in the database
@@ -126,6 +131,7 @@ def update_product(IdProducto):
     return redirect(url_for('product.query_products'))
 
 @product_blueprint.route('/productos/eliminar/<int:IdProducto>', methods=['POST'])
+@requiere_rol((2, 3))
 def delete_product(IdProducto):
     try:
         producto = Producto.query.get_or_404(IdProducto)
@@ -144,6 +150,7 @@ def delete_product(IdProducto):
     return redirect(url_for('product.query_products'))
 
 @product_blueprint.route('/productos/product_report')
+@requiere_rol((2, 3))
 def generate_product_report():
     # Get data from PostgreSQL
     products = Producto.query.options(joinedload(Producto.marca)).order_by(Producto.Codigo.asc()).all()

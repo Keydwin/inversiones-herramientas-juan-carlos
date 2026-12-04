@@ -5,11 +5,13 @@ from datetime import datetime
 import io, os
 from xhtml2pdf import pisa
 from modules.inventory import actualizar_alerta_stock
+from modules.login import requiere_rol
 
 buy_blueprint = Blueprint('buy', __name__)
 
 # List purchases with date range filtering and pagination
 @buy_blueprint.route('/compras', methods=['GET'])
+@requiere_rol((2, 3))
 def query_purchases():
     page = request.args.get('page', 1, type=int)
     start_date = request.args.get('start_date', '')
@@ -35,6 +37,7 @@ def query_purchases():
 
 # Search and select a provider for a new purchase
 @buy_blueprint.route('/compras/proveedor', methods=['GET'])
+@requiere_rol((2, 3))
 def select_provider_page():
     page = request.args.get('page_prov', 1, type=int)
     search_prov = request.args.get('search_prov', '', type=str)
@@ -50,6 +53,7 @@ def select_provider_page():
 
 # Store selected provider in session and proceed to purchase form
 @buy_blueprint.route('/compras/seleccionar-proveedor/<int:id_proveedor>', methods=['POST'])
+@requiere_rol((2, 3))
 def save_provider_session(id_proveedor):
     prov = Proveedor.query.get_or_404(id_proveedor)
     session['compra_id_proveedor'] = prov.IdProveedor
@@ -59,6 +63,7 @@ def save_provider_session(id_proveedor):
 
 # Render form to select products for the purchase
 @buy_blueprint.route('/compras/productos', methods=['GET'])
+@requiere_rol((2, 3))
 def register_purchase_page():
     id_proveedor = session.get('compra_id_proveedor')
     nombre_proveedor = session.get('compra_nombre_proveedor')
@@ -75,6 +80,7 @@ def register_purchase_page():
 
 # Process purchase, update product prices, and increase inventory
 @buy_blueprint.route('/compras/guardar', methods=['POST'])
+@requiere_rol((2, 3))
 def save_purchase_multi():
     try:
         id_proveedor = session.get('compra_id_proveedor')
@@ -185,6 +191,7 @@ def save_purchase_multi():
 
 # Generate purchases PDF report
 @buy_blueprint.route('/compras/buy_report')
+@requiere_rol((2, 3))
 def generate_buy_report():
     start_date = request.args.get('start_date', '')
     end_date = request.args.get('end_date', '')
@@ -219,6 +226,7 @@ def generate_buy_report():
 
 # Generate single purchase PDF report
 @buy_blueprint.route('/compras/detalle_report/<int:id_compra>')
+@requiere_rol((2, 3))
 def generate_single_buy_report(id_compra):
     compra = Compra.query.options(
         joinedload(Compra.productocompra).joinedload(ProductoCompra.producto),

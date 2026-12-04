@@ -1,13 +1,17 @@
 import io, os
-from flask import Blueprint, render_template, redirect, url_for, request, flash, make_response, current_app
+from flask import Blueprint, render_template, redirect, session, url_for, request, flash, make_response, current_app
 from models import Usuario, db, Trabajador, Persona, PuestoTrabajo
 from sqlalchemy.exc import IntegrityError
 from xhtml2pdf import pisa
+from modules.login import requiere_rol
 
 # Create the Blueprint for the worker module
 worker_blueprint = Blueprint('worker', __name__)
 
+
+
 @worker_blueprint.route('/trabajadores')
+@requiere_rol((2, 3))
 def query_workers():
     # Get URL query parameters for pagination and search
     page = request.args.get('page', 1, type=int)
@@ -39,7 +43,9 @@ def query_workers():
     return render_template('worker.html', pagination=pagination, search_query=search_query, positions=positions, status_filter=status_filter)
 
 @worker_blueprint.route('/trabajadores/register_worker', methods=['POST'])
+@requiere_rol((2, 3))
 def register_worker():
+        
     # Get values from form input
     cedula = request.form.get('Cedula', '').strip()
     nombre = request.form.get('Nombre', '').strip()
@@ -92,6 +98,7 @@ def register_worker():
     return redirect(url_for('worker.query_workers'))
 
 @worker_blueprint.route('/trabajadores/update_worker/<int:IdTrabajador>', methods=['POST'])
+@requiere_rol((2, 3))
 def update_worker(IdTrabajador):
     # Fetch worker or return 404
     worker = Trabajador.query.get_or_404(IdTrabajador)
@@ -136,6 +143,7 @@ def update_worker(IdTrabajador):
     return redirect(url_for('worker.query_workers'))
 
 @worker_blueprint.route('/trabajadores/deactivate_worker/<int:IdTrabajador>', methods=['POST'])
+@requiere_rol((2, 3))
 def deactivate_worker(IdTrabajador):
     worker = Trabajador.query.get_or_404(IdTrabajador)
     if not worker.Estatus:
@@ -160,6 +168,7 @@ def deactivate_worker(IdTrabajador):
     return redirect(url_for('worker.query_workers'))
 
 @worker_blueprint.route('/trabajadores/activar_trabajador/<int:IdTrabajador>', methods=['POST'])
+@requiere_rol((2, 3))
 def activate_worker(IdTrabajador):
     worker = Trabajador.query.get_or_404(IdTrabajador)
     
@@ -179,6 +188,7 @@ def activate_worker(IdTrabajador):
     return redirect(url_for('worker.query_workers'))
 
 @worker_blueprint.route('/trabajadores/worker_report')
+@requiere_rol((2, 3))
 def generate_worker_report():
     # Query all workers sorted by name
     workers = Trabajador.query.join(Persona).order_by(Persona.Nombre.asc()).all()

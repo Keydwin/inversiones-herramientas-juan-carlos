@@ -1,3 +1,5 @@
+from functools import wraps
+
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy import func
 from models import Usuario, db, Producto, Inventario
@@ -68,13 +70,24 @@ def logout():
     return redirect(url_for('login.login'))
 
 
-@login_blueprint.before_app_request
-def requerir_login():
-    # Protect routes silently without flash messages
-    public_endpoints = ['login.login', 'static']
+def requiere_rol(roles_permitidos, ruta_destino='inventory.query_inventory'):
+    def decorador(f):
+        @wraps(f)
+        def funcion_envuelta(*args, **kwargs):
+            privilegio = int(session.get('privilegios', 0))
+            if privilegio not in roles_permitidos:
+                flash('No tienes permisos para realizar esta acción.', 'danger')
+                return redirect(url_for(ruta_destino))
+            return f(*args, **kwargs)
+        return funcion_envuelta
+    return decorador
 
-    if request.endpoint and request.endpoint not in public_endpoints:
-        if not session.get('usuario_id'):
-            if request.is_json:
-                return jsonify({'success': False}), 401
-            return redirect(url_for('login.login'))
+@login_blueprint.before_app_request
+def verificar_sesion_global():
+    if not request.endpoint or request.endpoint.endswith('static'):
+        return
+
+    rutas_publicas = ['login.login']
+
+    if 'usuario_id' not in session and request.endpoint not in rutas_publicas:
+        return redirect(url_for('login.login'))

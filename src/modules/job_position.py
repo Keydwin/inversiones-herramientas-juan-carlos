@@ -4,10 +4,13 @@ from models import db, PuestoTrabajo
 from sqlalchemy.exc import IntegrityError
 from xhtml2pdf import pisa
 
+from modules.login import requiere_rol
+
 # Create the Blueprint for the job position module
 job_position_blueprint = Blueprint('job_position', __name__)
 
 @job_position_blueprint.route('/puestos_trabajo')
+@requiere_rol((2, 3))
 def query_job_positions():
     # Get URL parameters
     page = request.args.get('page', 1, type=int)
@@ -29,6 +32,7 @@ def query_job_positions():
     return render_template('job_position.html', pagination=pagination, search_query=search_query)
 
 @job_position_blueprint.route('/puestos_trabajo/register_job_position', methods=['POST'])
+@requiere_rol((2, 3))
 def register_job_position():
     # Get values from form input
     position_name = request.form.get('NombrePuestoTrabajo', '').strip()
@@ -58,6 +62,7 @@ def register_job_position():
     return redirect(url_for('job_position.query_job_positions'))
 
 @job_position_blueprint.route('/puestos_trabajo/update_job_position/<int:IdPuestoTrabajo>', methods=['POST'])
+@requiere_rol((2, 3))
 def update_job_position(IdPuestoTrabajo):
     # Search in database using the exact ID
     position = PuestoTrabajo.query.get_or_404(IdPuestoTrabajo)
@@ -77,6 +82,7 @@ def update_job_position(IdPuestoTrabajo):
     return redirect(url_for('job_position.query_job_positions'))
 
 @job_position_blueprint.route('/puestos_trabajo/delete_job_position/<int:IdPuestoTrabajo>', methods=['POST'])
+@requiere_rol((2, 3))
 def delete_job_position(IdPuestoTrabajo):
     try:
         # Consult job position model
@@ -96,6 +102,7 @@ def delete_job_position(IdPuestoTrabajo):
     return redirect(url_for('job_position.query_job_positions'))
 
 @job_position_blueprint.route('/puestos_trabajo/job_position_report')
+@requiere_rol((2, 3))
 def generate_job_position_report():
     # Get data from PostgreSQL
     positions = PuestoTrabajo.query.order_by(PuestoTrabajo.NombrePuestoTrabajo).all()

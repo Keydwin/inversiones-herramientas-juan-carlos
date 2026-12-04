@@ -5,10 +5,13 @@ from models import db, LibroDiario
 from xhtml2pdf import pisa
 from sqlalchemy.orm import joinedload
 
+from modules.login import requiere_rol
+
 # Create Blueprint for journal routes
 journal_blueprint = Blueprint('journal', __name__)
 
 @journal_blueprint.route('/libro_diario')
+@requiere_rol((2, 3))
 def query_journal_entries():
     # Get pagination and date filter parameters
     page = request.args.get('page', 1, type=int)
@@ -37,6 +40,7 @@ def query_journal_entries():
     )
 
 @journal_blueprint.route('/journal/report')
+@requiere_rol((2, 3))
 def generate_journal_report():
     # Get date filter parameters
     start_date = request.args.get('start_date', '').strip()

@@ -4,10 +4,13 @@ from models import db, Marca, Producto
 from sqlalchemy.exc import IntegrityError
 from xhtml2pdf import pisa
 
+from modules.login import requiere_rol
+
 # Create the Blueprint for the branding module
 trademark_blueprint = Blueprint('trademark', __name__)
 
 @trademark_blueprint.route('/marcas')
+@requiere_rol((2, 3))
 def query_trademarks():
     # Get URL parameters
     page = request.args.get('page', 1, type=int)
@@ -29,6 +32,7 @@ def query_trademarks():
     return render_template('trademark.html', pagination=pagination, search_query=search_query)
 
 @trademark_blueprint.route('/marcas/register_trademark', methods=['POST'])
+@requiere_rol((2, 3))
 def register_trademark():
     # Get value from form input
     trademark_name = request.form.get('Marca').strip()
@@ -52,6 +56,7 @@ def register_trademark():
     return redirect(url_for('trademark.query_trademarks'))
 
 @trademark_blueprint.route('/marcas/update_trademark/<int:IdMarca>', methods=['POST'])
+@requiere_rol((2, 3))
 def update_trademark(IdMarca):
     # We search in Postgres using the exact ID.
     trademark = Marca.query.get_or_404(IdMarca)
@@ -65,6 +70,7 @@ def update_trademark(IdMarca):
     return redirect(url_for('trademark.query_trademarks'))
 
 @trademark_blueprint.route('/marcas/delete_trademark/<int:IdMarca>', methods=['POST'])
+@requiere_rol((2, 3))
 def delete_trademark(IdMarca):
     try:
         # The Brand model must be consulted.
@@ -84,6 +90,7 @@ def delete_trademark(IdMarca):
     return redirect(url_for('trademark.query_trademarks'))
 
 @trademark_blueprint.route('/marcas/trademark_report')
+@requiere_rol((2, 3))
 def generate_trademark_report():
     # Get data from PostgreSQL
     trademark = Marca.query.order_by(Marca.Marca).all()

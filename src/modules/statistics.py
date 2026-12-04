@@ -5,10 +5,12 @@ from sqlalchemy import func, desc
 
 # Import based on your exact models.py file
 from models import (db, Compra, ProductoCompra, Venta, ProductoVenta, Producto, Proveedor, Cliente, Persona, Trabajador)
+from modules.login import requiere_rol
 
 stats_blueprint = Blueprint('stats', __name__)
 
 @stats_blueprint.route('/estadisticas')
+@requiere_rol((2, 3))
 def view_statistics():
 
  # 1. Date Filters (Defaults to current month)

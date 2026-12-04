@@ -10,6 +10,7 @@ from decimal import Decimal
 
 
 from modules import nomina
+from modules.login import requiere_rol
 
 
 # Create the Blueprint for the branding module
@@ -18,6 +19,7 @@ nomina_blueprint = Blueprint('nomina', __name__)
 
 
 @nomina_blueprint.route('/nomina')
+@requiere_rol((2, 3))
 def query_nomina():
     # Get URL parameters
     page = request.args.get('page', 1, type=int)
@@ -52,6 +54,7 @@ def query_nomina():
 
 
 @nomina_blueprint.route('/nomina/detalle/<int:id_nomina>')
+@requiere_rol((2, 3))
 def detalle_nomina(id_nomina):
     nomina_principal = Nomina.query.get_or_404(id_nomina)
     # Capturamos de qué página del catálogo general viene el usuario (por defecto la 1)
@@ -88,6 +91,7 @@ def detalle_nomina(id_nomina):
 
 
 @nomina_blueprint.route('/nomina/guardar-referencia/<int:id_nomina>', methods=['POST'])
+@requiere_rol((2, 3))
 def guardar_referencia_bancaria(id_nomina):
     try:
             # 1. Capturar las listas enviadas desde el formulario masivo
@@ -275,6 +279,7 @@ def tarea_nomina_automatica(app):
 
 
 @nomina_blueprint.route('/nomina/nomina_report')
+@requiere_rol((2, 3))
 def generate_nomina_report():
 
     # 1. Capturar los parámetros de filtro desde la URL
@@ -344,6 +349,7 @@ def generate_nomina_report():
     return response
 
 @nomina_blueprint.route('/nomina/detalle_nomina_report/<int:id_nomina>')
+@requiere_rol((2, 3))
 def generate_detalle_nomina_report(id_nomina):
     nomina_principal = Nomina.query.get_or_404(id_nomina)
     
