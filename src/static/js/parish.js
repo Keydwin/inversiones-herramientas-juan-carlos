@@ -69,11 +69,11 @@ document.addEventListener('DOMContentLoaded', () => {
         closeParishBtn.addEventListener('click', () => ParishModal.classList.remove('active'));
     }
 
-    // Validaciones de texto (misma regla que estados y municipios)
+    // Validaciones de texto (Existen parroquias con numero en el nombre, ejemplo 23 de enero)
     if (parishInput) {
         parishInput.maxLength = 35;
         parishInput.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]/g, '');
+            e.target.value = e.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ ]/g, '');
         });
     }
 

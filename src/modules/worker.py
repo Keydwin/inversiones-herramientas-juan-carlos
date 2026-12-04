@@ -169,13 +169,9 @@ def deactivate_worker(IdTrabajador):
 @worker_blueprint.route('/trabajadores/activar_trabajador/<int:IdTrabajador>', methods=['POST'])
 @requiere_rol((2, 3))
 def activate_worker(IdTrabajador):
-    worker = Trabajador.query.get_or_404(IdTrabajador)
-    
-    if worker.Estatus:
-        flash('El trabajador ya está activo.', 'info')
-        return redirect(url_for('worker.query_workers'))
     
     try:
+        worker = Trabajador.query.get_or_404(IdTrabajador)
         worker.Estatus = True
         db.session.commit()
         flash('Trabajador activado exitosamente.', 'success')
