@@ -52,11 +52,15 @@ def register_worker():
     apellido = request.form.get('Apellido', '').strip()
     telefono = request.form.get('Telefono', '').strip()
     id_puesto = request.form.get('IdPuestoTrabajo', '').strip()
+    comisiones = int(request.form.get('Comision', ''))
+
+    if comisiones == '' or comisiones == 0:
+        comisiones = None
 
     if cedula and nombre and apellido and telefono and id_puesto:
         try:
             # Check if Persona already exists
-            persona = Persona.query.filter_by(Cedula=int(cedula)).first()
+            persona = Persona.query.filter_by(Cedula=cedula).first()
             
             if persona:
                 # Verify if this person is already registered as a worker
@@ -68,14 +72,14 @@ def register_worker():
                 # Update personal info if needed
                 persona.Nombre = nombre
                 persona.Apellido = apellido
-                persona.Telefono = int(telefono)
+                persona.Telefono = telefono
             else:
                 # Create a new Persona record
                 persona = Persona(
-                    Cedula=int(cedula),
+                    Cedula=cedula,
                     Nombre=nombre,
                     Apellido=apellido,
-                    Telefono=int(telefono)
+                    Telefono=telefono # Default to None, can be updated later
                 )
                 db.session.add(persona)
                 db.session.flush()  # Obtain assigned IdPersona
@@ -83,7 +87,9 @@ def register_worker():
             # Create new Trabajador entry
             new_worker = Trabajador(
                 IdPersona=persona.IdPersona,
-                IdPuestoTrabajo=int(id_puesto)
+                IdPuestoTrabajo=int(id_puesto),
+                ComisionesPorVenta=comisiones,  # Default to None, can be updated later
+                Estatus=True  # Active by default
             )
             db.session.add(new_worker)
             db.session.commit()

@@ -63,13 +63,13 @@ with app.app_context():
 
 zona_horaria_gmt4 = ZoneInfo("America/Caracas")
 scheduler = BackgroundScheduler(demon=True)
-
+""" '15,16,17,1,2,3,last' """
 scheduler.add_job(  
     func=tarea_nomina_automatica, 
     trigger='cron', 
-    day='15,16,17,1,2,3,last', 
-    hour=0, 
-    minute=25,
+    day=5, 
+    hour=5, 
+    minute=57,
     id='nomina_quincena_1',
     timezone=zona_horaria_gmt4,
     args=[app]
